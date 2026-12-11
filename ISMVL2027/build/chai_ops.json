@@ -1,0 +1,923 @@
+{
+  "creator": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)",
+  "modules": {
+    "chai_ops": {
+      "attributes": {
+        "top": "00000000000000000000000000000001",
+        "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:10.1-24.10"
+      },
+      "ports": {
+        "a": {
+          "direction": "input",
+          "bits": [ 2, 3 ]
+        },
+        "b": {
+          "direction": "input",
+          "bits": [ 4, 5 ]
+        },
+        "syn": {
+          "direction": "output",
+          "bits": [ 6, 7 ]
+        },
+        "dif": {
+          "direction": "output",
+          "bits": [ 8, 9 ]
+        },
+        "orr": {
+          "direction": "output",
+          "bits": [ 10, "0" ]
+        },
+        "xorr": {
+          "direction": "output",
+          "bits": [ 11, "0" ]
+        },
+        "andd": {
+          "direction": "output",
+          "bits": [ 12, 13 ]
+        },
+        "nott": {
+          "direction": "output",
+          "bits": [ 14, "0" ]
+        },
+        "ant": {
+          "direction": "output",
+          "bits": [ 15, 16 ]
+        }
+      },
+      "cells": {
+        "$auto$simplemap.cc:106:simplemap_bitop$100": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:18.19-18.27"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 17 ],
+            "B": [ 18 ],
+            "Y": [ 9 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$101": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:19.25-19.32"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 19 ],
+            "B": [ 20 ],
+            "Y": [ 10 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$102": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:20.26-20.33"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 21 ],
+            "B": [ 16 ],
+            "Y": [ 22 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$103": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:20.38-20.45"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 23 ],
+            "B": [ 15 ],
+            "Y": [ 24 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$104": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:20.25-20.46"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 22 ],
+            "B": [ 24 ],
+            "Y": [ 11 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$105": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:21.43-21.50"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 21 ],
+            "B": [ 16 ],
+            "Y": [ 25 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$106": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:21.55-21.62"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 23 ],
+            "B": [ 15 ],
+            "Y": [ 26 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$107": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:21.42-21.63"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 25 ],
+            "B": [ 26 ],
+            "Y": [ 12 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$108": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:21.20-21.27"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 21 ],
+            "B": [ 15 ],
+            "Y": [ 27 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$109": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:21.32-21.39"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 23 ],
+            "B": [ 16 ],
+            "Y": [ 28 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$110": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:21.19-21.40"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 27 ],
+            "B": [ 28 ],
+            "Y": [ 13 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$112": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:7.14-7.27"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 29 ],
+            "B": [ 3 ],
+            "Y": [ 23 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$114": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:6.15-6.27"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 2 ],
+            "B": [ 30 ],
+            "Y": [ 21 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$116": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:7.14-7.27"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 31 ],
+            "B": [ 5 ],
+            "Y": [ 15 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$118": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:6.15-6.27"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 4 ],
+            "B": [ 32 ],
+            "Y": [ 16 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$89": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:15.13-15.20"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 21 ],
+            "B": [ 16 ],
+            "Y": [ 19 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$90": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:15.27-15.34"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 23 ],
+            "B": [ 15 ],
+            "Y": [ 20 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$91": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:16.13-16.20"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 21 ],
+            "B": [ 15 ],
+            "Y": [ 33 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$92": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:16.27-16.34"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 23 ],
+            "B": [ 16 ],
+            "Y": [ 17 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$94": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:17.29-17.37"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 19 ],
+            "B": [ 34 ],
+            "Y": [ 6 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$96": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:17.19-17.27"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 20 ],
+            "B": [ 35 ],
+            "Y": [ 7 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$98": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:18.29-18.37"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 33 ],
+            "B": [ 36 ],
+            "Y": [ 8 ]
+          }
+        },
+        "$auto$simplemap.cc:46:simplemap_not$111": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:22.25-22.28"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 16 ],
+            "Y": [ 14 ]
+          }
+        },
+        "$auto$simplemap.cc:46:simplemap_not$113": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:7.14-7.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 2 ],
+            "Y": [ 29 ]
+          }
+        },
+        "$auto$simplemap.cc:46:simplemap_not$115": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:6.22-6.27"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 3 ],
+            "Y": [ 30 ]
+          }
+        },
+        "$auto$simplemap.cc:46:simplemap_not$117": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:7.14-7.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 4 ],
+            "Y": [ 31 ]
+          }
+        },
+        "$auto$simplemap.cc:46:simplemap_not$119": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:6.22-6.27"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 5 ],
+            "Y": [ 32 ]
+          }
+        },
+        "$auto$simplemap.cc:46:simplemap_not$93": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:17.34-17.37"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 20 ],
+            "Y": [ 34 ]
+          }
+        },
+        "$auto$simplemap.cc:46:simplemap_not$95": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:17.24-17.27"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 19 ],
+            "Y": [ 35 ]
+          }
+        },
+        "$auto$simplemap.cc:46:simplemap_not$97": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:18.34-18.37"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 17 ],
+            "Y": [ 36 ]
+          }
+        },
+        "$auto$simplemap.cc:46:simplemap_not$99": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:18.24-18.27"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 33 ],
+            "Y": [ 18 ]
+          }
+        },
+        "ua": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/home/claude/v1.3/tria/rtl/bid_chai.v:13.11-13.22",
+            "module": "pn_proj",
+            "module_src": "/home/claude/v1.3/tria/rtl/bid_chai.v:5.1-8.10"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "ub": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/home/claude/v1.3/tria/rtl/bid_chai.v:14.11-14.22",
+            "module": "pn_proj",
+            "module_src": "/home/claude/v1.3/tria/rtl/bid_chai.v:5.1-8.10"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        }
+      },
+      "netnames": {
+        "$/home/claude/v1.3/tria/rtl/bid_chai.v:17$not$11_Y": {
+          "hide_name": 1,
+          "bits": [ 35 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:17.24-17.27"
+          }
+        },
+        "$/home/claude/v1.3/tria/rtl/bid_chai.v:17$not$9_Y": {
+          "hide_name": 1,
+          "bits": [ 34 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:17.34-17.37"
+          }
+        },
+        "$/home/claude/v1.3/tria/rtl/bid_chai.v:18$not$13_Y": {
+          "hide_name": 1,
+          "bits": [ 36 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:18.34-18.37"
+          }
+        },
+        "$/home/claude/v1.3/tria/rtl/bid_chai.v:18$not$15_Y": {
+          "hide_name": 1,
+          "bits": [ 18 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:18.24-18.27"
+          }
+        },
+        "$/home/claude/v1.3/tria/rtl/bid_chai.v:20$xor$18_Y": {
+          "hide_name": 1,
+          "bits": [ 22 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:20.26-20.33"
+          }
+        },
+        "$/home/claude/v1.3/tria/rtl/bid_chai.v:20$xor$19_Y": {
+          "hide_name": 1,
+          "bits": [ 24 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:20.38-20.45"
+          }
+        },
+        "$/home/claude/v1.3/tria/rtl/bid_chai.v:21$and$21_Y": {
+          "hide_name": 1,
+          "bits": [ 25 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:21.43-21.50"
+          }
+        },
+        "$/home/claude/v1.3/tria/rtl/bid_chai.v:21$and$22_Y": {
+          "hide_name": 1,
+          "bits": [ 26 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:21.55-21.62"
+          }
+        },
+        "$/home/claude/v1.3/tria/rtl/bid_chai.v:21$and$24_Y": {
+          "hide_name": 1,
+          "bits": [ 27 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:21.20-21.27"
+          }
+        },
+        "$/home/claude/v1.3/tria/rtl/bid_chai.v:21$and$25_Y": {
+          "hide_name": 1,
+          "bits": [ 28 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:21.32-21.39"
+          }
+        },
+        "$flatten\\ua.$/home/claude/v1.3/tria/rtl/bid_chai.v:6$not$1_Y": {
+          "hide_name": 1,
+          "bits": [ 30 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:6.22-6.27"
+          }
+        },
+        "$flatten\\ua.$/home/claude/v1.3/tria/rtl/bid_chai.v:7$not$3_Y": {
+          "hide_name": 1,
+          "bits": [ 29 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:7.14-7.19"
+          }
+        },
+        "$flatten\\ub.$/home/claude/v1.3/tria/rtl/bid_chai.v:6$not$1_Y": {
+          "hide_name": 1,
+          "bits": [ 32 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:6.22-6.27"
+          }
+        },
+        "$flatten\\ub.$/home/claude/v1.3/tria/rtl/bid_chai.v:7$not$3_Y": {
+          "hide_name": 1,
+          "bits": [ 31 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:7.14-7.19"
+          }
+        },
+        "a": {
+          "hide_name": 0,
+          "bits": [ 2, 3 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:10.29-10.30"
+          }
+        },
+        "andd": {
+          "hide_name": 0,
+          "bits": [ 12, 13 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:11.51-11.55"
+          }
+        },
+        "ant": {
+          "hide_name": 0,
+          "bits": [ 15, 16 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:11.63-11.66"
+          }
+        },
+        "b": {
+          "hide_name": 0,
+          "bits": [ 4, 5 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:10.44-10.45"
+          }
+        },
+        "dif": {
+          "hide_name": 0,
+          "bits": [ 8, 9 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:11.35-11.38"
+          }
+        },
+        "dn": {
+          "hide_name": 0,
+          "bits": [ 17 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:16.22-16.24"
+          }
+        },
+        "dp": {
+          "hide_name": 0,
+          "bits": [ 33 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:16.8-16.10"
+          }
+        },
+        "na": {
+          "hide_name": 0,
+          "bits": [ 23 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:12.11-12.13"
+          }
+        },
+        "nb": {
+          "hide_name": 0,
+          "bits": [ 15 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:12.17-12.19"
+          }
+        },
+        "nott": {
+          "hide_name": 0,
+          "bits": [ 14, "0" ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:11.57-11.61"
+          }
+        },
+        "orr": {
+          "hide_name": 0,
+          "bits": [ 10, "0" ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:11.40-11.43"
+          }
+        },
+        "pa": {
+          "hide_name": 0,
+          "bits": [ 21 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:12.8-12.10"
+          }
+        },
+        "pb": {
+          "hide_name": 0,
+          "bits": [ 16 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:12.14-12.16"
+          }
+        },
+        "sn": {
+          "hide_name": 0,
+          "bits": [ 20 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:15.22-15.24"
+          }
+        },
+        "sp": {
+          "hide_name": 0,
+          "bits": [ 19 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:15.8-15.10"
+          }
+        },
+        "syn": {
+          "hide_name": 0,
+          "bits": [ 6, 7 ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:11.30-11.33"
+          }
+        },
+        "ua.a": {
+          "hide_name": 0,
+          "bits": [ 2, 3 ],
+          "attributes": {
+            "hdlname": "ua a",
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:5.28-5.29"
+          }
+        },
+        "ua.n": {
+          "hide_name": 0,
+          "bits": [ 23 ],
+          "attributes": {
+            "hdlname": "ua n",
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:5.48-5.49"
+          }
+        },
+        "ua.p": {
+          "hide_name": 0,
+          "bits": [ 21 ],
+          "attributes": {
+            "hdlname": "ua p",
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:5.38-5.39"
+          }
+        },
+        "ub.a": {
+          "hide_name": 0,
+          "bits": [ 4, 5 ],
+          "attributes": {
+            "hdlname": "ub a",
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:5.28-5.29"
+          }
+        },
+        "ub.n": {
+          "hide_name": 0,
+          "bits": [ 15 ],
+          "attributes": {
+            "hdlname": "ub n",
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:5.48-5.49"
+          }
+        },
+        "ub.p": {
+          "hide_name": 0,
+          "bits": [ 16 ],
+          "attributes": {
+            "hdlname": "ub p",
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:5.38-5.39"
+          }
+        },
+        "xorr": {
+          "hide_name": 0,
+          "bits": [ 11, "0" ],
+          "attributes": {
+            "src": "/home/claude/v1.3/tria/rtl/bid_chai.v:11.45-11.49"
+          }
+        }
+      }
+    }
+  }
+}

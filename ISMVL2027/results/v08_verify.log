@@ -1,0 +1,14 @@
+PASS V23a semantics A: id bits (T,O,I)=(b2,b1,b0) are the values on the three canonical states, for all 8 ids
+PASS V23b semantics B: the T and I bits agree with A on T and I; every id gives 0 on 00 (no port is lit); the middle bit acts on 11
+PASS V23c the two readings of one id differ as functions  -- 10 of 32 (id, raw state) entries differ; ids 2 and 5 on 00 and 11, and others
+PASS V23d id 2 is NOR (1 on 00) in A and x&y (1 on 11) in B; id 5 is x|y in A and 'T or I' in B
+PASS V23e reading A with Combine on the inputs equals the canonical C9 on all 16 raw operand pairs for all 19 683 configurations  -- 314928 vectors
+PASS V23f reading A without Combine differs on raw 11 (no branch is selected for 11)  -- 106434 of 314928 vectors differ
+PASS V23g reading B (port patterns) is not the same C9: the middle branch is selected by 11 and 00 selects none  -- 91854 of 314928 vectors differ
+PASS V23h reading B equals the canonical C9 when zero is stored as 11 (operands in {10, 01, 11}), all 19 683 configurations  -- 177147 vectors
+PASS V23i reading A equals the canonical C9 with zero stored as 00 (operands in {10, 01, 00}), all 19 683 configurations  -- 177147 vectors
+PASS V24a all five ports lie on one circle (radius 2.5u); the element rotated by 90 deg about the centre has 5 more port angles, all 10 distinct  -- angles [0.0, 36.869898, 143.130102, 216.869898, 323.130102] | [53.130102, 90.0, 126.869898, 233.130102, 306.869898]
+PASS V24b three orthogonal great circles, two elements each, common offset 10 deg: 30 port positions on the unit sphere, all distinct  -- min distance 0.2456 (unit sphere)
+PASS V24c without the offset, the port R (angle 0) of the first element lies on a coordinate axis shared by two circles (coincides)
+
+12 of 12 checks pass

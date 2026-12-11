@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Run every check of the TRIA paper and print one summary.
+
+    python3 run_all.py            # all scripts
+    python3 run_all.py --quick    # skip the scripts that call Yosys (v04, v06)
+
+Needs Python 3.9+ and numpy; v04 and v06 elaborate rtl/*.v with Yosys (pip install yowasp-yosys, or a yosys binary on PATH).
+Logs and JSON results go to results/; temporary netlists to build/.  Seeds are fixed in the scripts.
+Exit status 0 iff every check passes."""
+import json, os, re, shutil, subprocess, sys, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+VER, RTL, BUILD, OUT = (os.path.join(HERE, d) for d in ("verify", "rtl", "build", "results"))
+QUICK = "--quick" in sys.argv
+
+# (script, paper check ids, needs yosys)
+SCRIPTS = [("v04_verify.py", "V1-V13 (S1-S13)", True), ("v06_verify.py", "V14-V20", True),
+           ("v07_verify.py", "V21-V22", False), ("v08_verify.py", "V23-V24", False), ("v09_verify.py", "V25-V28", False),
+           ("v10_verify.py", "V29", False), ("v11_verify.py", "V30", False), ("v12_verify.py", "V31", False)]
+
+
+def yosys():
+    for cmd in (["yowasp-yosys"], ["yosys"], [sys.executable, "-m", "yowasp_yosys"]):
+        try:
+            subprocess.run(cmd + ["-V"], check=True, capture_output=True)
+            return cmd
+        except (OSError, subprocess.CalledProcessError):
+            continue
+    return None
+
+
+def synth_v04(cmd):
+    """Gate-level netlists read by v04_verify.py (chai_ops.json, c9_raw.json): elaborate, no ABC."""
+    for top in ("chai_ops", "c9_raw"):
+        script = (f"read_verilog -sv {RTL}/bid_chai.v; hierarchy -top {top}; proc; flatten; opt -full; techmap; "
+                  f"simplemap; opt -full; opt_clean; write_json {BUILD}/{top}.json")
+        subprocess.run(cmd + ["-q", "-p", script], check=True, capture_output=True)
+
+
+def main():
+    shutil.rmtree(BUILD, ignore_errors=True); os.makedirs(BUILD); os.makedirs(OUT, exist_ok=True)
+    ys = yosys()
+    rows, allok = [], True
+    for name, ids, need in SCRIPTS:
+        if need and (QUICK or ys is None):
+            rows.append((name, ids, "skipped", "--quick" if QUICK else "no Yosys found", 0.0)); allok &= QUICK
+            continue
+        t0 = time.time()
+        if name == "v04_verify.py":
+            synth_v04(ys)
+        env = dict(os.environ, PYTHONHASHSEED="0")
+        p = subprocess.run([sys.executable, "-I", os.path.join(VER, name)], cwd=BUILD, capture_output=True, text=True, env=env)
+        log = p.stdout + p.stderr
+        open(os.path.join(OUT, name.replace(".py", ".log")), "w").write(log)
+        npass = len(re.findall(r"^PASS", log, re.M)); nfail = len(re.findall(r"^FAIL", log, re.M))
+        ok = p.returncode == 0 and nfail == 0 and npass > 0
+        allok &= ok
+        rows.append((name, ids, f"{npass} of {npass + nfail}", "pass" if ok else "FAIL", time.time() - t0))
+        for f in os.listdir(BUILD):                                   # keep the per-script JSON results
+            if f.endswith("_results.json"):
+                shutil.copy(os.path.join(BUILD, f), OUT)
+        for f in ("v06_results.json", "v06_costs.json"):               # v06 writes next to itself
+            if os.path.exists(os.path.join(VER, f)):
+                shutil.move(os.path.join(VER, f), os.path.join(OUT, f))
+    print("%-16s %-18s %-10s %-8s %s" % ("script", "paper checks", "passed", "status", "seconds"))
+    for n, i, c, s, t in rows:
+        print("%-16s %-18s %-10s %-8s %.0f" % (n, i, c, s, t))
+    json.dump([dict(script=n, checks=i, passed=c, status=s) for n, i, c, s, t in rows], open(os.path.join(OUT, "summary.json"), "w"), indent=1)
+    print("ALL PASS" if allok else "SOME CHECKS FAILED OR WERE SKIPPED")
+    return 0 if allok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

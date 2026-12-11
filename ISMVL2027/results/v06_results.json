@@ -1,0 +1,138 @@
+{
+ "V14a XY3: 8 Boolean functions of the input BID; on the canonical states T,O,I the output equals bit 2,1,0 of id (id = subset mask with weights 4,2,1)": [
+  true,
+  "8 ids x 3 states"
+ ],
+ "V14b XY3 ids are 3-bit binary numbers (2^3 = 8 configurations), 8 distinct functions of (x,y)": [
+  true,
+  ""
+ ],
+ "V14c 2to3 ports T=~x&y, R=x&y, I=x&~y: 00->000, 01(x=1)->I, 10->T, 11->R; injective; O = NOR(T,R,I) = NOR(x,y) on all four inputs": [
+  true,
+  ""
+ ],
+ "V14d on the canonical states every XY3 function is the OR of the detectors named by its id bits (T,I are 2to3 ports, O = NOR)": [
+  true,
+  ""
+ ],
+ "V15a G3ID = sum_k (x_k - y_k) 3^k over the three id bits (weights 9,3,1), range -13..+13; the 27 LUT rows decode to gid = idx - 13, are distinct, and have xid&yid = 0": [
+  true,
+  ""
+ ],
+ "V15b the id pair is not an integer difference: (111,000) -> +13 while 7-0 = 7; G3ID range is [-13,13] not [-7,7]": [
+  true,
+  ""
+ ],
+ "V15c G3 on canonical states: 64 ordered XY3 pairs -> 27 vectors in D^3 (constructive surjection); fibres of size 1,2,4,8 for 8,12,6,1 vectors; fibre = 2^(#zero entries)": [
+  true,
+  "hist {8: 1, 4: 6, 2: 12, 1: 8}"
+ ],
+ "V15d G3 output digit for state T,O,I equals digit 2,1,0 of G3ID: the 27 LUT rows give 27 distinct unary functions F with gid = 9F(T)+3F(O)+F(I)": [
+  true,
+  ""
+ ],
+ "V16a T9ID = [GID_T,GID_O,GID_I]: the specification's 18-bit decoder (trit code 00,01,10 = 0,+1,-1) equals the digitwise 9,3,1 reading for all 3^9 = 19,683 canonical words; the words give 19,683 distinct gid triples": [
+  true,
+  ""
+ ],
+ "V16b the trit code of the decoder is the BID code 0b[yx]: +1 = BID(1,0) = 01, -1 = BID(0,1) = 10, 0 = BID(0,0) = 00, so a T9ID is nine BIDs = one triad (18 bits), and d = x - y per BID": [
+  true,
+  ""
+ ],
+ "V16c C9 (three G3 branches selected by A) gives 3^9 = 19,683 distinct binary functions on D x D": [
+  true,
+  ""
+ ],
+ "V16d the seven T9ID words of the specification (SUM, CRY, AND, SYN, DIF, OR, XOR) execute through the specification C9/G3/XY3 model equal to the arithmetic definitions on all 9 pairs": [
+  true,
+  "7 words x 9 pairs"
+ ],
+ "V16e combine maps raw (0,0),(1,0),(0,1),(1,1) to (0,0),(1,0),(0,1),(0,0): the fourth raw state becomes the zero state before XY3/G3/C9; storage is not changed": [
+  true,
+  ""
+ ],
+ "V16f with the combine front end, C9 on raw operands equals the canonical function with raw (1,1) read as O, for every configuration and all 16 raw operand pairs": [
+  true,
+  "314,928 vectors"
+ ],
+ "V17a one digit, 64 inputs (A,B,C | a,b,c): (A-a)+(B-b)+(C-c) = (S-s) + 3(G-g), sum digit and carry digit in {-1,0,+1}": [
+  true,
+  ""
+ ],
+ "V17b value distribution of the 64 inputs over -3..+3 is 1,6,15,20,15,6,1 (the specification's 7 result classes)": [
+  true,
+  "[1, 6, 15, 20, 15, 6, 1]"
+ ],
+ "V17c with z = 0 the digit is exactly two independent binary full adders (G,S) and (g,s)": [
+  true,
+  ""
+ ],
+ "V17d after combine the two carries are never both set (they cancel), and equal the sign pair of G-g": [
+  true,
+  ""
+ ],
+ "V17e n-digit ripple, z=1: V(A)+V(B) = sum_i (S_i - s_i)3^i + (G-g)3^n, n=1..4, all raw operands (all four BID states per digit)": [
+  true,
+  "69,904 operand quadruples"
+ ],
+ "V17f subtraction by exchanging the two chains of B: V(A)-V(B) = sum (S_i-s_i)3^i + (G-g)3^n, same space": [
+  true,
+  ""
+ ],
+ "V17g z=0 ripple: X chains and Y chains add as two independent binary numbers (sum and carry-out each), same space": [
+  true,
+  ""
+ ],
+ "V17h random raw operands n=5,6,8,9,16 (z=1)": [
+  true,
+  "about 27,000 additions, seed 20261126"
+ ],
+ "V18 netlist tria_add N=3 ADD, both modes: z=1 ternary value identity, z=0 two binary additions (exhaustive)": [
+  true,
+  "8,192 vectors, raw operands incl. 11"
+ ],
+ "V18 netlist tria_add N=4 ADD, both modes: z=1 ternary value identity, z=0 two binary additions (exhaustive)": [
+  true,
+  "131,072 vectors, raw operands incl. 11"
+ ],
+ "V18 netlist tria_add N=3 SUB (chains of B exchanged), both modes: z=1 ternary value identity, z=0 two binary additions (exhaustive)": [
+  true,
+  "8,192 vectors, raw operands incl. 11"
+ ],
+ "V18 netlist tria_add N=4 SUB (chains of B exchanged), both modes: z=1 ternary value identity, z=0 two binary additions (exhaustive)": [
+  true,
+  "131,072 vectors, raw operands incl. 11"
+ ],
+ "V18 netlist tria_add N=9 ADD, both modes: z=1 ternary value identity, z=0 two binary additions (random 1,000,000)": [
+  true,
+  "1,000,000 vectors, raw operands incl. 11, seed 20261126"
+ ],
+ "V18 netlist tria_add N=9 SUB (chains of B exchanged), both modes: z=1 ternary value identity, z=0 two binary additions (random 1,000,000)": [
+  true,
+  "1,000,000 vectors, raw operands incl. 11, seed 20261126"
+ ],
+ "V19 gate and level counts of the dual adder (9 digits, z input, both modes), the plane-based SUM/CRY ripple adder and binary ripple adders, one flow (Yosys primitives, no ABC, inverter absorption)": [
+  true,
+  "tria_add9 323+0inv/71lv; add_chai9 593+0inv/77lv; add_bin9 42+0inv/17lv; add_bin15 72+0inv/29lv"
+ ],
+ "V20a B mode: one bit move scales the chains by 2^m and 2^n independently (left mod 2^6, right floor division)": [
+  true,
+  "200,704 cases (all 4,096 words, m,n = 0..6)"
+ ],
+ "V20b D mode, left: V' = kept-bit formula; V' = 3^m X3 - 3^n Y3 exactly when no set bit is shifted out": [
+  true,
+  "16,129 lossless cases, 184,575 with loss"
+ ],
+ "V20c D mode, m=n=k, lossless: V' = 3^k V": [
+  true,
+  ""
+ ],
+ "V20d D mode, right: V' = (X3 - R_x)/3^m - (Y3 - R_y)/3^n, exact division by 3^m, 3^n": [
+  true,
+  ""
+ ],
+ "V20e unequal shifts in D mode are a different valid result 3^m X3 - 3^n Y3, not a scaling of V (it differs from 3^m V in most lossless cases)": [
+  true,
+  ""
+ ]
+}
