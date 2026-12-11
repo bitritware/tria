@@ -2,9 +2,9 @@
 """Run every check of the TRIA paper and print one summary.
 
     python3 run_all.py            # all scripts
-    python3 run_all.py --quick    # skip the scripts that call Yosys (v04, v06)
+    python3 run_all.py --quick    # skip the scripts that call Yosys (v04, v06, v13)
 
-Needs Python 3.9+ and numpy; v04 and v06 elaborate rtl/*.v with Yosys (pip install yowasp-yosys, or a yosys binary on PATH).
+Needs Python 3.9+ and numpy; v04, v06 and v13 elaborate rtl/*.v with Yosys (pip install yowasp-yosys, or a yosys binary on PATH).
 Logs and JSON results go to results/; temporary netlists to build/.  Seeds are fixed in the scripts.
 Exit status 0 iff every check passes."""
 import json, os, re, shutil, subprocess, sys, time
@@ -16,7 +16,8 @@ QUICK = "--quick" in sys.argv
 # (script, paper check ids, needs yosys)
 SCRIPTS = [("v04_verify.py", "V1-V13 (S1-S13)", True), ("v06_verify.py", "V14-V20", True),
            ("v07_verify.py", "V21-V22", False), ("v08_verify.py", "V23-V24", False), ("v09_verify.py", "V25-V28", False),
-           ("v10_verify.py", "V29", False), ("v11_verify.py", "V30", False), ("v12_verify.py", "V31", False)]
+           ("v10_verify.py", "V29, V36", False), ("v11_verify.py", "V30", False), ("v12_verify.py", "V31", False),
+           ("v13_verify.py", "V32-V35", True)]
 
 
 def yosys():

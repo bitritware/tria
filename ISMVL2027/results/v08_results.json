@@ -38,13 +38,5 @@
  "V24a all five ports lie on one circle (radius 2.5u); the element rotated by 90 deg about the centre has 5 more port angles, all 10 distinct": [
   true,
   "angles [0.0, 36.869898, 143.130102, 216.869898, 323.130102] | [53.130102, 90.0, 126.869898, 233.130102, 306.869898]"
- ],
- "V24b three orthogonal great circles, two elements each, common offset 10 deg: 30 port positions on the unit sphere, all distinct": [
-  true,
-  "min distance 0.2456 (unit sphere)"
- ],
- "V24c without the offset, the port R (angle 0) of the first element lies on a coordinate axis shared by two circles (coincides)": [
-  true,
-  ""
  ]
 }

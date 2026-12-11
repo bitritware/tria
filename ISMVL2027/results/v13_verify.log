@@ -1,0 +1,11 @@
+PASS V32a cumulative gates / levels: two binary adders, +combine, +translate, +Zctrl selection  -- 116/25 152/34 287/62 323/71
+PASS V32b the last cut is the adder of tria_add.v (SAT equivalence)
+PASS V33a ABC (-g simple): gates, inverters, levels  -- dual=404+42/56 sumcry=332+37/29 bin9=42+0/17 bin15=72+0/29
+PASS V33b optimized dual adder equals its RTL (SAT)
+PASS V33c optimized SUM/CRY adder equals its RTL (SAT)
+PASS V34a D-mode SHIFTX right by k gives V/3^k rounded to the nearest integer, all raw words n=6, k=0..6  -- 28672 cases
+PASS V34b the digit identity holds on all 64 inputs with the result combine and fails on 6 without it  -- with 0, without 6
+PASS V34c worked example of the paper: IRR (=1) + IIO (=4) gives digits TTI (=5), final carry O  -- TTI
+PASS V35 SUM/CRY ripple adder netlist: result equals V(A)+V(B) on all raw operands, N=3 and N=5  -- 0 wrong of 4096, 0 wrong of 1048576
+
+9 of 9 checks pass

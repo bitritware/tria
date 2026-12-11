@@ -20,7 +20,7 @@
  {
   "script": "v08_verify.py",
   "checks": "V23-V24",
-  "passed": "12 of 12",
+  "passed": "10 of 10",
   "status": "pass"
  },
  {
@@ -32,7 +32,7 @@
  {
   "script": "v10_verify.py",
   "checks": "V29",
-  "passed": "21 of 21",
+  "passed": "26 of 26",
   "status": "pass"
  },
  {
@@ -45,6 +45,12 @@
   "script": "v12_verify.py",
   "checks": "V31",
   "passed": "5 of 5",
+  "status": "pass"
+ },
+ {
+  "script": "v13_verify.py",
+  "checks": "V32-V35",
+  "passed": "9 of 9",
   "status": "pass"
  }
 ]

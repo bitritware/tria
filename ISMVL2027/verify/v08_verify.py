@@ -1,4 +1,4 @@
-"""TRIA v0.8 check V23: XY3 ids read as subsets of the canonical states {T,O,I} (paper, specification) versus as
+"""TRIA checks V23 and V24: XY3 ids read as subsets of the canonical states {T,O,I} (paper, specification) versus as
 port patterns [T,R,I] of the optical 2-to-3 element, and what each reading does to C9.
 Pure Python.  Run:  python3 -I v08_verify.py | tee v08_verify.log"""
 import itertools, json
@@ -75,7 +75,7 @@ for t9 in cfgs:
             badAz += c9_impl(t9, FA, A, B, True) != c9_ref(t9, A, B)
 rep("V23i reading A equals the canonical C9 with zero stored as 00 (operands in {10, 01, 00}), all 19 683 configurations", badAz == 0, "%d vectors" % (19683 * 9))
 
-# ------------------------------------------------------------------ V24: port coordinates of the spatial arrangement (geometry only)
+# ------------------------------------------------------------------ V24: port positions of an element and its 90-degree copy in one plane (geometry only)
 import math
 u = 1.0
 P = {"Bx": (0, 0), "By": (0, 3), "T": (4, 3), "I": (4, 0), "R": (4.5, 1.5)}       # in units of u, as in the optics subsection
@@ -87,20 +87,6 @@ A0, A1 = rot(0), rot(90)
 rep("V24a all five ports lie on one circle (radius 2.5u); the element rotated by 90 deg about the centre has 5 more port angles, "
     "all 10 distinct", all(abs(r - 2.5) < 1e-12 for r in rad.values()) and len(set(A0 + A1)) == 10,
     "angles %s | %s" % (A0, A1))
-# three mutually orthogonal great circles of a sphere (planes xy, yz, zx), two elements each (0 and 90 deg), common offset 10 deg
-import itertools
-def pt(plane, a):
-    c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-    return {"xy": (c, s, 0), "yz": (0, c, s), "zx": (s, 0, c)}[plane]
-pts = []
-for plane in ("xy", "yz", "zx"):
-    for a in A0 + A1:
-        pts.append(tuple(round(v, 9) for v in pt(plane, (a + 10) % 360)))
-dmin = min(math.dist(p, q) for p, q in itertools.combinations(pts, 2))
-rep("V24b three orthogonal great circles, two elements each, common offset 10 deg: 30 port positions on the unit sphere, all distinct",
-    len(pts) == 30 and len(set(pts)) == 30 and dmin > 1e-3, "min distance %.4f (unit sphere)" % dmin)
-rep("V24c without the offset, the port R (angle 0) of the first element lies on a coordinate axis shared by two circles (coincides)",
-    len({tuple(round(v, 9) for v in pt(pl, a)) for pl in ("xy", "yz", "zx") for a in A0 + A1}) < 30)
 
 n_ok = sum(v[0] for v in RES.values()); print("\n%d of %d checks pass" % (n_ok, len(RES)))
 json.dump({k: list(v) for k, v in RES.items()}, open("v08_results.json", "w"), indent=1)

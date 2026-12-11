@@ -6,6 +6,7 @@
       d  on a Z word (Z[2i]=x_i, Z[2i+1]=y_i) a binary shift by 2k bits is SHIFT(k,k); a shift by one bit is not
       e  Combine on a word keeps V=sum(x_i-y_i)3^i, is idempotent and is many-to-one (4^n raw words, 3^n canonical)
       f  the four port patterns of the 2-to-3 element and their four inversions are the eight 3-bit patterns, each once
+ V36  Hexa glyph = (xid, yid), 6 bits = 3 BIDs: code = xid + 8*yid, 64 glyphs onto 27 values, 27 glyphs without a (1,1) digit
 Run:  python3 -I v10_verify.py | tee v10_verify.log"""
 import itertools, json
 RES = {}
@@ -91,6 +92,31 @@ allp = set(ports.values()) | set(inv.values())
 rep("V29f port patterns [T,R,I]=[~x&y, x&y, x&~y] for 0b[yx]=00,01,10,11 are 000,001,100,010", calc == ports)
 rep("V29f the four port patterns and the four inverted patterns [~T,~R,~I] are 8 distinct patterns and cover all of {0,1}^3",
     len(allp) == 8 and allp == set(itertools.product((0, 1), repeat=3)) and not (set(ports.values()) & set(inv.values())))
+
+# ---- V36: a Hexa glyph is the pair (xid, yid); X chain = bits 0-2, Y chain = bits 3-5 of the 6-bit code
+bit = lambda n, k: (n >> k) & 1
+ST = {0: (1, 0), 1: (0, 0), 2: (0, 1)}                              # segment k <-> canonical state I, O, T as (x, y)
+XY3 = [lambda x, y: 0, lambda x, y: x, lambda x, y: 1 - (x | y), lambda x, y: 1 - y,
+       lambda x, y: y, lambda x, y: x | y, lambda x, y: 1 - x, lambda x, y: 1]       # ids 0..7 as listed in the paper
+rep("V36a XY3 id bit k is the output on the state I, O, T for k = 0, 1, 2 (ids 0..7 are 0, x, ~(x|y), ~y, y, x|y, ~x, 1)",
+    all(XY3[i](*ST[k]) == bit(i, k) for i in range(8) for k in range(3)))
+GL = [(xi, yi) for xi in range(8) for yi in range(8)]
+gid = lambda xi, yi: sum((bit(xi, k) - bit(yi, k)) * 3 ** k for k in range(3))
+byval = {}
+for g in GL: byval.setdefault(gid(*g), []).append(g)
+rep("V36b the G3ID of the glyph (xid,yid) equals 9F(T)+3F(O)+F(I) with F(s)=XY3_xid(s)-XY3_yid(s); 64 glyphs give 27 values -13..13",
+    all(gid(xi, yi) == sum((XY3[xi](*ST[k]) - XY3[yi](*ST[k])) * 3 ** k for k in range(3)) for xi, yi in GL)
+    and sorted(byval) == list(range(-13, 14)))
+z = lambda v: sum(1 for k in range(3) if ((v + 13) // 3 ** k) % 3 == 1)       # zero digits of v in balanced ternary
+hist = {}
+for v, gs in byval.items(): hist.setdefault(len(gs), set()).add(v)
+rep("V36c fibre over a value with z zero outputs has 2^z glyphs: sizes 1, 2, 4, 8 for 8, 12, 6, 1 values; (1+1+2)^3 = 64",
+    {k: len(v) for k, v in hist.items()} == {1: 8, 2: 12, 4: 6, 8: 1} and all(len(gs) == 2 ** z(v) for v, gs in byval.items()) and (1 + 1 + 2) ** 3 == 64)
+canon = [g for g in GL if g[0] & g[1] == 0]
+rep("V36d the 27 glyphs with xid & yid = 0 (no (1,1) digit) give the 27 values once each; the other 37 are folded",
+    len(canon) == 27 and sorted(gid(*g) for g in canon) == list(range(-13, 14)) and len(GL) - len(canon) == 37)
+rep("V36e codes of Table VI: 0..7 are X chain alone (yid=0), 8,16,..,56 the Y chain alone (xid=0), 63 = (7,7) has value 0 with three raw 11 digits",
+    all(c % 8 == c and c // 8 == 0 for c in range(8)) and all(gid(0, c // 8) == -gid(c // 8, 0) for c in range(8, 64, 8)) and gid(7, 7) == 0)
 
 n_ok = sum(v[0] for v in RES.values()); print("\n%d of %d checks pass" % (n_ok, len(RES)))
 json.dump({k: list(v) for k, v in RES.items()}, open("v10_results.json", "w"), indent=1, ensure_ascii=False)

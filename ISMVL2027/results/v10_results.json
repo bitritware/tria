@@ -82,5 +82,25 @@
  "V29f the four port patterns and the four inverted patterns [~T,~R,~I] are 8 distinct patterns and cover all of {0,1}^3": [
   true,
   ""
+ ],
+ "V36a XY3 id bit k is the output on the state I, O, T for k = 0, 1, 2 (ids 0..7 are 0, x, ~(x|y), ~y, y, x|y, ~x, 1)": [
+  true,
+  ""
+ ],
+ "V36b the G3ID of the glyph (xid,yid) equals 9F(T)+3F(O)+F(I) with F(s)=XY3_xid(s)-XY3_yid(s); 64 glyphs give 27 values -13..13": [
+  true,
+  ""
+ ],
+ "V36c fibre over a value with z zero outputs has 2^z glyphs: sizes 1, 2, 4, 8 for 8, 12, 6, 1 values; (1+1+2)^3 = 64": [
+  true,
+  ""
+ ],
+ "V36d the 27 glyphs with xid & yid = 0 (no (1,1) digit) give the 27 values once each; the other 37 are folded": [
+  true,
+  ""
+ ],
+ "V36e codes of Table VI: 0..7 are X chain alone (yid=0), 8,16,..,56 the Y chain alone (xid=0), 63 = (7,7) has value 0 with three raw 11 digits": [
+  true,
+  ""
  ]
 }
