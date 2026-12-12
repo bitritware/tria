@@ -7,5 +7,6 @@ PASS V34a D-mode SHIFTX right by k gives V/3^k rounded to the nearest integer, a
 PASS V34b the digit identity holds on all 64 inputs with the result combine and fails on 6 without it  -- with 0, without 6
 PASS V34c worked example of the paper: IRR (=1) + IIO (=4) gives digits TTI (=5), final carry O  -- TTI
 PASS V35 SUM/CRY ripple adder netlist: result equals V(A)+V(B) on all raw operands, N=3 and N=5  -- 0 wrong of 4096, 0 wrong of 1048576
+PASS V37 sign of A-B equals the sign of its leading non-zero digit, final carry digit included: all 65536 raw operand pairs, N=4; omitting the carry digit fails  -- with carry 0 wrong, without 10070 wrong
 
-9 of 9 checks pass
+10 of 10 checks pass

@@ -6,7 +6,8 @@
 
 Needs Python 3.9+ and numpy; v04, v06 and v13 elaborate rtl/*.v with Yosys (pip install yowasp-yosys, or a yosys binary on PATH).
 Logs and JSON results go to results/; temporary netlists to build/.  Seeds are fixed in the scripts.
-Exit status 0 iff every check passes."""
+Exit status: 0 = every script ran and every check passed; 1 = a check failed; 2 = nothing failed but a script was skipped (--quick, or no Yosys).
+The Yosys command found here is handed to the scripts through the environment variable TRIA_YOSYS."""
 import json, os, re, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -17,17 +18,33 @@ QUICK = "--quick" in sys.argv
 SCRIPTS = [("v04_verify.py", "V1-V13 (S1-S13)", True), ("v06_verify.py", "V14-V20", True),
            ("v07_verify.py", "V21-V22", False), ("v08_verify.py", "V23-V24", False), ("v09_verify.py", "V25-V28", False),
            ("v10_verify.py", "V29, V36", False), ("v11_verify.py", "V30", False), ("v12_verify.py", "V31", False),
-           ("v13_verify.py", "V32-V35", True)]
+           ("v13_verify.py", "V32-V37", True)]
 
 
 def yosys():
-    for cmd in (["yowasp-yosys"], ["yosys"], [sys.executable, "-m", "yowasp_yosys"]):
+    for cmd in (["yowasp-yosys"], ["yosys"], [sys.executable, "-c", "import sys, yowasp_yosys; sys.exit(yowasp_yosys.run_yosys(sys.argv[1:]))"]):
         try:
             subprocess.run(cmd + ["-V"], check=True, capture_output=True)
             return cmd
         except (OSError, subprocess.CalledProcessError):
             continue
     return None
+
+
+def env_info(cmd):
+    """results/environment.txt: the tool versions behind the logged numbers."""
+    lines = ["python " + sys.version.split()[0]]
+    try:
+        import numpy; lines.append("numpy " + numpy.__version__)
+    except ImportError:
+        lines.append("numpy missing")
+    if cmd:
+        v = subprocess.run(cmd + ["-V"], capture_output=True, text=True)
+        lines.append("yosys command: " + " ".join(cmd)); lines.append((v.stdout + v.stderr).strip())
+    else:
+        lines.append("yosys: not found")
+    lines.append("ABC is the copy built into Yosys; optimized figures use: abc -g simple")
+    open(os.path.join(OUT, "environment.txt"), "w").write("\n".join(lines) + "\n")
 
 
 def synth_v04(cmd):
@@ -41,15 +58,16 @@ def synth_v04(cmd):
 def main():
     shutil.rmtree(BUILD, ignore_errors=True); os.makedirs(BUILD); os.makedirs(OUT, exist_ok=True)
     ys = yosys()
-    rows, allok = [], True
+    rows, allok, skipped = [], True, False
+    env_info(ys)
     for name, ids, need in SCRIPTS:
         if need and (QUICK or ys is None):
-            rows.append((name, ids, "skipped", "--quick" if QUICK else "no Yosys found", 0.0)); allok &= QUICK
+            rows.append((name, ids, "skipped", "--quick" if QUICK else "no Yosys found", 0.0)); skipped = True
             continue
         t0 = time.time()
         if name == "v04_verify.py":
             synth_v04(ys)
-        env = dict(os.environ, PYTHONHASHSEED="0")
+        env = dict(os.environ, PYTHONHASHSEED="0", TRIA_YOSYS=json.dumps(ys))
         p = subprocess.run([sys.executable, "-I", os.path.join(VER, name)], cwd=BUILD, capture_output=True, text=True, env=env)
         log = p.stdout + p.stderr
         open(os.path.join(OUT, name.replace(".py", ".log")), "w").write(log)
@@ -67,8 +85,11 @@ def main():
     for n, i, c, s, t in rows:
         print("%-16s %-18s %-10s %-8s %.0f" % (n, i, c, s, t))
     json.dump([dict(script=n, checks=i, passed=c, status=s) for n, i, c, s, t in rows], open(os.path.join(OUT, "summary.json"), "w"), indent=1)
-    print("ALL PASS" if allok else "SOME CHECKS FAILED OR WERE SKIPPED")
-    return 0 if allok else 1
+    if not allok:
+        print("SOME CHECKS FAILED"); return 1
+    if skipped:
+        print("PARTIAL PASS: the scripts marked skipped were not run"); return 2
+    print("ALL PASS"); return 0
 
 
 if __name__ == "__main__":

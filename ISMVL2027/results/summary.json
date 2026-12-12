@@ -31,7 +31,7 @@
  },
  {
   "script": "v10_verify.py",
-  "checks": "V29",
+  "checks": "V29, V36",
   "passed": "26 of 26",
   "status": "pass"
  },
@@ -49,8 +49,8 @@
  },
  {
   "script": "v13_verify.py",
-  "checks": "V32-V35",
-  "passed": "9 of 9",
+  "checks": "V32-V37",
+  "passed": "10 of 10",
   "status": "pass"
  }
 ]

@@ -1,6 +1,7 @@
-"""V32-V35: stage-by-stage cost of the dual adder; the same adders after ABC optimization; two arithmetic facts; the SUM/CRY adder netlist.
-Needs yowasp-yosys.  Run through run_all.py, or:  python3 -I v13_verify.py"""
+"""V32-V37: stage-by-stage cost of the dual adder; the same adders after ABC optimization; two arithmetic facts; the SUM/CRY adder netlist; the sign of A-B.
+Needs Yosys (yowasp-yosys, or the command in TRIA_YOSYS).  Run through run_all.py, or:  python3 -I v13_verify.py"""
 import itertools, json, math, os, subprocess, sys
+YOSYS = json.loads(os.environ["TRIA_YOSYS"]) if "TRIA_YOSYS" in os.environ else ["yowasp-yosys"]   # set by run_all.py
 sys.setrecursionlimit(100000)
 here = os.path.dirname(os.path.abspath(__file__)); rtl = os.path.join(here, "..", "rtl")
 RES = {}
@@ -9,7 +10,7 @@ def rep(k, ok, d=""):
 
 PRE = "proc; flatten; opt -full; techmap; simplemap; opt -full; "
 def ys(script):
-    return subprocess.run(["yowasp-yosys", "-q", "-p", script], capture_output=True, text=True)
+    return subprocess.run(YOSYS + ["-q", "-p", script], capture_output=True, text=True)
 def read(f, top, params):
     pa = "".join(f"chparam -set {k} {v} {top}; " for k, v in params.items())
     return f"read_verilog -sv {rtl}/{f}; {pa}hierarchy -top {top}; "
@@ -125,6 +126,25 @@ def add_chai_wrong(N):                            # exhaustive over all raw oper
 res = [add_chai_wrong(N) for N in (3, 5)]
 rep("V35 SUM/CRY ripple adder netlist: result equals V(A)+V(B) on all raw operands, N=3 and N=5",
     all(w == 0 for w, n in res), ", ".join("%d wrong of %d" % r for r in res))
+# ---- V37 multi-digit comparison: sign of A-B is the sign of its leading non-zero digit, final carry digit included
+RAW = {0: (0, 0), 1: (1, 0), 2: (0, 1), 3: (1, 1)}
+def lead_mismatch(N, with_carry):
+    bad = 0
+    for sa in itertools.product(range(4), repeat=N):
+        va = sum((RAW[s][0] - RAW[s][1]) * 3 ** i for i, s in enumerate(sa))
+        for sb in itertools.product(range(4), repeat=N):
+            vb = sum((RAW[s][0] - RAW[s][1]) * 3 ** i for i, s in enumerate(sb))
+            c, digs = (0, 0), []
+            for i in range(N):                                    # A - B: the chains of B are exchanged
+                Gx, Sx, Gy, Sy = digit(RAW[sa[i]] + (RAW[sb[i]][1], RAW[sb[i]][0]) + c, True)
+                digs.append(Sx - Sy); c = (Gx, Gy)
+            seq = ([c[0] - c[1]] if with_carry else []) + digs[::-1]
+            lead = next((d for d in seq if d), 0)
+            bad += lead != ((va - vb > 0) - (va - vb < 0))
+    return bad
+b1, b0 = lead_mismatch(4, True), lead_mismatch(4, False)
+rep("V37 sign of A-B equals the sign of its leading non-zero digit, final carry digit included: all 65536 raw operand pairs, N=4; omitting the carry digit fails",
+    b1 == 0 and b0 > 0, "with carry %d wrong, without %d wrong" % (b1, b0))
 os.remove(os.path.join(here, "v13_netlist.json"))
 n_ok = sum(v[0] for v in RES.values()); print("\n%d of %d checks pass" % (n_ok, len(RES)))
 json.dump({k: list(v) for k, v in RES.items()}, open("v13_results.json", "w"), indent=1)

@@ -4,6 +4,7 @@ The v0.4 package (47 checks, V1-V13) is kept unchanged and run separately.
 Run:  python3 v06_verify.py | tee v06_verify.log"""
 import itertools, random, subprocess, os, sys, json
 import numpy as np
+YOSYS = json.loads(os.environ["TRIA_YOSYS"]) if "TRIA_YOSYS" in os.environ else ["yowasp-yosys"]   # set by run_all.py
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
 import netlist_eval as ne
 rtl = os.path.join(here, "..", "rtl")
@@ -187,7 +188,7 @@ def synth(files, top, params, name):
     j = os.path.join(here, name + ".json")
     pa = "; ".join(f"chparam -set {k} {v} {top}" for k, v in params.items())
     rd = "; ".join(f"read_verilog -sv {rtl}/{f}" for f in files)
-    subprocess.run(["yowasp-yosys", "-q", "-p", f"{rd}; {pa}; hierarchy -top {top}; proc; flatten; opt -full; techmap; simplemap; opt -full; opt_clean; write_json {j}"], check=True, capture_output=True)
+    subprocess.run(YOSYS + ["-q", "-p", f"{rd}; {pa}; hierarchy -top {top}; proc; flatten; opt -full; techmap; simplemap; opt -full; opt_clean; write_json {j}"], check=True, capture_output=True)
     return ne.load(j, top), j
 def count(mod):
     cells = {k: v for k, v in mod["cells"].items() if v["type"] != "$scopeinfo"}

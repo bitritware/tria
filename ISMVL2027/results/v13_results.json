@@ -34,5 +34,9 @@
  "V35 SUM/CRY ripple adder netlist: result equals V(A)+V(B) on all raw operands, N=3 and N=5": [
   true,
   "0 wrong of 4096, 0 wrong of 1048576"
+ ],
+ "V37 sign of A-B equals the sign of its leading non-zero digit, final carry digit included: all 65536 raw operand pairs, N=4; omitting the carry digit fails": [
+  true,
+  "with carry 0 wrong, without 10070 wrong"
  ]
 }

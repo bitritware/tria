@@ -6,8 +6,11 @@ Balanced-Ternary Computing* (ISMVL 2027 submission). The verification and cost f
     pip install numpy yowasp-yosys     # Yosys is needed only by v04, v06 and v13
     python3 run_all.py                 # all checks, about a minute;  --quick skips the Yosys scripts
 
-Exit status 0 means every check passed. Logs and JSON results are written to `results/`; the committed copies there are
-the runs quoted in the paper.
+Exit status 0 means every script ran and every check passed; 1 means a check failed; 2 means nothing failed but a script was
+skipped (`--quick`, or no Yosys found), and the summary then reads `PARTIAL PASS`. Logs and JSON results are written to `results/`,
+together with `results/environment.txt` (Python, numpy and Yosys versions; the optimized figures use `abc -g simple`). The committed
+copies there are the runs quoted in the paper. `run_all.py` finds a Yosys command (`yowasp-yosys`, `yosys`, or the `yowasp_yosys` module)
+and passes it to every script through the environment variable `TRIA_YOSYS`.
 
 | script | paper ids | checks | what it covers |
 |---|---|---|---|
@@ -23,9 +26,10 @@ the runs quoted in the paper.
 | V33 | the adders after ABC optimization (404+42inv/56, 332+37inv/29, 42/17, 72/29), equivalence by SAT | v13 |
 | V34 | right shift in D-mode is rounding to nearest; the digit identity needs the result combine; the worked addition 1+4 | v13 |
 | V35 | the SUM/CRY ripple adder netlist adds correctly on all raw operands, N=3 and 5 | v13 |
-| `verify/v13_verify.py` | V32-V35 | 9 | stage-by-stage cost of the dual adder; the adders after ABC, SAT-checked; right shift as rounding; need for the result combine; the worked addition; function of the SUM/CRY adder netlist |
+| V37 | the sign of A-B is the sign of its leading non-zero digit only if the final carry digit is included; all raw pairs, N=4 | v13 |
+| `verify/v13_verify.py` | V32-V37 | 10 | stage-by-stage cost of the dual adder; the adders after ABC, SAT-checked; right shift as rounding; need for the result combine; the worked addition; function of the SUM/CRY adder netlist; the sign of A-B |
 
-In total 183 checks. `rtl/` holds the Verilog models (`bid_chai.v`: Chai operators
+In total 184 checks. `rtl/` holds the Verilog models (`bid_chai.v`: Chai operators
 and C9; `adder.v`, `tria_add.v`: ripple adders and the dual adder; `cmp_sub.v`, `ops_pn.v`: helpers). Reference models are
 Python integers or the sign-polynomial definitions and share no table with the RTL; netlists are elaborated to primitives
 (no ABC, except the optimized figures of v13) and evaluated bit-parallel; random vectors use fixed seeds.
@@ -76,6 +80,7 @@ per script; one id can have several PASS lines.
 | V33 | the adders after ABC optimization (404+42inv/56, 332+37inv/29, 42/17, 72/29), equivalence by SAT | v13 |
 | V34 | right shift in D-mode is rounding to nearest; the digit identity needs the result combine; the worked addition 1+4 | v13 |
 | V35 | the SUM/CRY ripple adder netlist adds correctly on all raw operands, N=3 and 5 | v13 |
+| V37 | the sign of A-B is the sign of its leading non-zero digit only if the final carry digit is included; all raw pairs, N=4 | v13 |
 
 V30 in words. A triple is (configuration, raw A, raw B); there are 19,683 x 16 = 314,928 per scheme. With the scheme's own normalization on both
 operands, C9 equals the canonical function t9[d(A)][d(B)] in all of them. Without normalization 106,434 triples differ in each scheme (17,496 of
