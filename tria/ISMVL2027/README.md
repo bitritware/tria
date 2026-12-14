@@ -59,7 +59,7 @@ The IDs are local to this package. Sub-letters in logs are multiple checks belon
 
 The reference models are computed independently of the RTL tables. The scripts use fixed seeds for randomized vectors and print their check results into `results/`.
 
-## 2. Supplementary material generation
+## 3. Supplementary material generation
 
 After a complete verification run, regenerate the supplementary LaTeX source from the current results:
 
@@ -74,22 +74,22 @@ Review the generated source and PDF before committing them. The source generator
 
 The source and results currently tracked in this repository may represent an earlier execution environment. After a new complete run, commit the regenerated `results/` records and supplement source together so the repository's summary, environment, logs, and supplementary inventory describe the same run.
 
-## 3. Supplementary reference tables
+## 4. Supplementary reference tables
 
 The Supplement includes the complete eight-function XY3 basis table, the 27-function G3 catalogue, the 64-code Hexa mapping, and the HE/KodE and RO/KodZ 64-state glyph atlases. The XY3 table is evaluated on the canonical states T, O, I; raw BID `11` is normalized by Combine to `00` in scheme 1. The HE and RO atlases document six-bit segment renderings and their byte prefixes (`0x80` and `0xC0`); they do not assert phonetic assignments, historical origins, or physical optical realization.
 
 The Supplement generator imports the shared `he_ro_macros.tex` renderer from the same directory. Keep that file beside `make_supplement.py` when regenerating the Supplement.
 
-## 4. Verification boundaries
+## 5. Verification boundaries
 
 The checks establish the stated finite-domain properties and the behavior of the supplied RTL/netlist models over the enumerated or sampled input spaces. They do not establish physical chip area, timing, or power after technology mapping; register-file/cache implementation; fabrication or silicon measurements; or experimental operation of an optical device. Optical checks are limited to the logical table and port-coordinate model described in the package.
 
-## 5. Manuscript and citation
+## 6. Manuscript and citation
 
 The main manuscript PDF and compiled supplementary PDF are not currently tracked in this repository. The supplementary LaTeX source and generator are included. The manuscript was submitted to ISMVL 2027; do not describe it as accepted or published unless that status changes.
 
 Project-level citation metadata is in [`../CITATION.cff`](../CITATION.cff). For citation of the Chai algebra used by TRIA, see the [Chai repository](https://github.com/bitritware/logic/tree/master/chai) and its [Zenodo record](https://zenodo.org/records/25173446). Chai citation and licensing information does not replace TRIA's own citation and rights notice.
 
-## 6. License and rights
+## 7. License and rights
 
 See [`../LICENSE`](../LICENSE). No general open-source license is currently granted for TRIA. The RTL, software/verification source, result data, manuscript, supplementary material, and any patent rights have distinct scopes; do not infer a patent license or publication-material reuse permission from access to this archive.
