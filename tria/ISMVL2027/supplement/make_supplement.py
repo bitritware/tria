@@ -120,7 +120,7 @@ def he_ro_atlas(prefix, macro):
         cells = []
         for c in range(8):
             byte = prefix + 8*r + c
-            cells.append(r"\begin{tabular}{c}\texttt{0x%02X}\\[-2pt]\\%s{0x%02X}\end{tabular}" %
+            cells.append(r"\begin{tabular}{c}\texttt{0x%02X}\\[-2pt]\%s{0x%02X}\end{tabular}" %
                          (byte, macro, byte))
         rows.append(" & ".join(cells) + r"\\")
     return "\n".join(rows)
