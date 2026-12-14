@@ -233,7 +233,7 @@ Conventions as in the paper: BID $=(x,y)$ stored as \texttt{0b[yx]}; $d=x-y$; st
 words are written most significant digit first, except the adder trace of Section 8, which lists digits least significant first.
 
 \section{Package and reproduction}
-The package is the directory \texttt{ISMVL2027} of \url{https://github.com/bitritware/ware/tree/master/tria/ISMVL2027}. \texttt{rtl/} holds the Verilog
+The package is the directory \texttt{ISMVL2027} of \url{https://github.com/bitritware/ware/tree/master/tria/ISMVL2027/tree/master/tria/ISMVL2027}. \texttt{rtl/} holds the Verilog
 (\texttt{adder.v}: binary, SUM/CRY and matched-alternative adders; \texttt{tria\_add.v}: the dual adder; \texttt{tria\_stages.v}: the stage cuts of the cost table),
 \texttt{verify/} the reference models and exhaustive checks (\texttt{v04}--\texttt{v13}, \texttt{netlist\_eval.py} evaluates a synthesized netlist on bit-sliced vectors),
 \texttt{results/} the committed logs, JSON results, \texttt{summary.json} and \texttt{environment.txt}, and \texttt{supplement/} this document and its generator.
