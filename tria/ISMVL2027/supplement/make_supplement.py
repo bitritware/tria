@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
-"""Generates tria_ismvl2027_v1_supplement.tex: every table is computed here from the definitions and asserted against the
-statements of the paper; the check inventory is read from ../results/*_results.json.   python3 make_supplement.py
-he_ro_macros.tex is read and embedded in the generated .tex, which is then standalone.\nthen: pdflatex tria_ismvl2027_v1_supplement.tex (twice)."""
+"""Self-contained generator for tria_ismvl2027_v1_supplement.tex.
+
+Run from this directory (or invoke by full path):
+    python3 make_supplement.py
+
+The HE/RO TikZ renderer is embedded directly in this script. A synchronized
+he_ro_macros.tex copy is exported for reuse by the main manuscript, while the
+generated Supplement source embeds the renderer and compiles independently.
+Verification records and synthesis costs are read from ../results/.
+"""
 import itertools, json, math, os, glob, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); RES = os.path.join(HERE, "..", "results")
 D = (-1, 0, 1); sgn = lambda v: (v > 0) - (v < 0)
@@ -245,12 +252,182 @@ S2sum = "\n".join("\\texttt{%s} & %s & %s & %s\\\\" % (esc(r["script"]), esc(r["
 ENV = esc("; ".join(l[:70] for l in env))
 
 # ------------------------------------------------------------------ emit
-with open(os.path.join(HERE, "he_ro_macros.tex"), encoding="utf-8") as _mf:
-    HE_RO_MACROS = _mf.read().strip()
+# ------------------------------------------------------------------ embedded HE/RO TikZ renderer
+# Canonical source: this block is self-contained; no sibling macro file is required.
+HE_RO_MACROS = r"""% Exact HE/RO glyph macros copied from the TRIA v1 manuscript source.
+% Keep synchronized with the main manuscript renderer.
+% --- 颜色配置 ---
+\definecolor{HeColor}{HTML}{111111} %1A5F7A
+\definecolor{RoColor}{HTML}{111111}
+\definecolor{RefColor}{HTML}{EEEEEE}
+\definecolor{GuideLine}{HTML}{888888} % 定制辅助线颜色159947
+\newcommand{\HearoScale}{1.0}
+
+% --- 智能渲染引擎 V2 ---
+\newcommand{\HearoRender}[1]{%
+	%\begin{tikzpicture}[scale=\HearoScale, x=1.1mm, y=1.1mm, line cap=round, baseline=(current bounding box.center)]
+	\begin{tikzpicture}[
+		scale=\HearoScale,
+		x=0.8mm,  %x=1.1mm,
+		y=0.8mm,  %y=1.1mm,
+		line cap=round,
+		% 修改这里：将中心点下移 0.6ex，相当于把整个图片上抬
+		% 0.6ex 约等于汉字中心点相对于基准线的高度
+		baseline={([yshift=-0.8ex]current bounding box.center)}
+		]
+
+		% 1. 基础数据计算
+		\pgfmathtruncatemacro{\total}{#1}
+		\pgfmathtruncatemacro{\prefix}{floor(\total/64)}
+		\pgfmathtruncatemacro{\low}{mod(\total, 64)}
+
+		% 提取低6位比特 (使用更直观的命名)
+		%方案A
+		\pgfmathtruncatemacro{\bDo}{mod(\low, 2)}
+		\pgfmathtruncatemacro{\bRe}{mod(floor(\low/2), 2)}
+		\pgfmathtruncatemacro{\bMi}{mod(floor(\low/4), 2)}
+		\pgfmathtruncatemacro{\bFa}{mod(floor(\low/8), 2)}
+		\pgfmathtruncatemacro{\bSo}{mod(floor(\low/16), 2)}
+		\pgfmathtruncatemacro{\bLa}{mod(floor(\low/32), 2)}
+
+		% 2. 背景参考格 (所有符号共有)
+		\foreach \r in {0,1,2} \foreach \c in {0,1,2}
+		\fill[RefColor] (\c*2, \r*2) circle (0.15);
+
+		% 3. 条件分发渲染逻辑
+		\ifnum\prefix=2
+		% ================= HE: 方案 B =================
+		\def\cCol{HeColor}
+		% --- A. 特定符号定制辅助线 (正交线段填补) ---
+		% 逻辑：如果是 0x81, 0x84, 0xA0 等，画出未被占据的“架子”
+		\ifnum\total=128
+		\fill[GuideLine] (0,0) circle (0.2) (2,0) circle (0.2) (4,0) circle (0.2)
+		(0,2) circle (0.2) (2,2) circle (0.2) (4,2) circle (0.2)
+		(0,4) circle (0.2) (2,4) circle (0.2) (4,4) circle (0.2);
+		\fi
+		\ifnum\total=129
+		\draw[GuideLine, thick,dash pattern=on 1pt off 1pt] (1.2,0)--(1.2,4) (2.8,0)--(2.8,4);
+		\fi
+		\ifnum\total=131
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (1.2,2)--(1.2,4) (2.8,2)--(2.8,4);
+		\fi
+		\ifnum\total=132
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (1.2,0)--(1.2,4) (2.8,0)--(2.8,4);
+		\fi
+		\ifnum\total=133
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (1.2,0)--(1.2,4) (2.8,0)--(2.8,4);
+		\fi
+		\ifnum\total=134
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (1.2,0)--(1.2,2) (2.8,0)--(2.8,2);
+		\fi
+		\ifnum\total=136
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (0,1.2)--(4,1.2) (0,2.8)--(4,2.8);
+		\fi
+		\ifnum\total=152
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (0,1.2)--(2,1.2) (0,2.8)--(2,2.8);
+		\fi
+		\ifnum\total=160
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (0,1.2)--(4,1.2) (0,2.8)--(4,2.8);
+		\fi
+		\ifnum\total=168
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (0,1.2)--(4,1.2) (0,2.8)--(4,2.8);
+		\fi
+		\ifnum\total=176
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (2,1.2)--(4,1.2) (2,2.8)--(4,2.8);
+		\fi
+
+		\ifnum\bDo=1 \draw[\cCol,thick] (0,0)--(4,0); \fi % 底横
+		\ifnum\bRe=1 \draw[\cCol,thick] (0,2)--(4,2); \fi % 中横
+		\ifnum\bMi=1 \draw[\cCol,thick] (0,4)--(4,4); \fi % 顶横
+		\ifnum\bFa=1 \draw[\cCol,thick] (4,0)--(4,4); \fi % 右竖
+		\ifnum\bSo=1 \draw[\cCol,thick] (2,0)--(2,4); \fi % 中竖
+		\ifnum\bLa=1 \draw[\cCol,thick] (0,0)--(0,4); \fi % 左竖
+
+		\else\ifnum\prefix=3
+		% ================= RO: 方案 A =================
+		\def\cCol{RoColor}
+		\ifnum\total=192
+		\fill[GuideLine] (0,0) circle (0.2) (4,0) circle (0.2) (0,4) circle (0.2) (4,4) circle (0.2);
+		\fi
+		\ifnum\total=193
+		\fill[GuideLine] (0,0) circle (0.2) (4,0) circle (0.2);
+		\fi
+		\ifnum\total=194
+		\fill[GuideLine] (0,4) circle (0.2) (4,0) circle (0.2);
+		\fi
+		\ifnum\total=195
+		\fill[GuideLine] (4,0) circle (0.2);
+		\fi
+		\ifnum\total=196
+		\fill[GuideLine] (0,4) circle (0.2) (4,4) circle (0.2);
+		\fi
+		\ifnum\total=198
+		\fill[GuideLine] (0,4) circle (0.2);
+		\fi
+		\ifnum\total=200
+		\fill[GuideLine] (4,0) circle (0.2) (4,4) circle (0.2);
+		\fi
+		\ifnum\total=202
+		\fill[GuideLine] (4,0) circle (0.2);
+		\fi
+		\ifnum\total=203
+		\fill[GuideLine] (4,0) circle (0.2);
+		\fi
+		\ifnum\total=208
+		\fill[GuideLine] (0,0) circle (0.2) (4,4) circle (0.2);
+		\fi
+		\ifnum\total=209
+		\fill[GuideLine] (0,0) circle (0.2);
+		\fi
+		\ifnum\total=212
+		\fill[GuideLine] (4,4) circle (0.2);
+		\fi
+		\ifnum\total=216
+		\fill[GuideLine] (4,4) circle (0.2);
+		\fi
+		\ifnum\total=220
+		\fill[GuideLine] (4,4) circle (0.2);
+		\fi
+		\ifnum\total=224
+		\fill[GuideLine] (0,0) circle (0.2) (0,4) circle (0.2);
+		\fi
+		\ifnum\total=226
+		\fill[GuideLine] (0,4) circle (0.2);
+		\fi
+		\ifnum\total=240
+		\fill[GuideLine] (0,0) circle (0.2);
+		\fi
+		\ifnum\total=241
+		\fill[GuideLine] (0,0) circle (0.2);
+		\fi
+
+		\ifnum\bDo=1 \draw[\cCol,thick] (0,4)--(4,4); \fi % 顶横
+		\ifnum\bRe=1 \draw[\cCol,thick] (0,0)--(4,4); \fi % 斜线 /
+		\ifnum\bMi=1 \draw[\cCol,thick] (0,0)--(4,0); \fi % 底横
+		\ifnum\bFa=1 \draw[\cCol,thick] (0,0)--(0,4); \fi % 左竖
+		\ifnum\bSo=1 \draw[\cCol,thick] (0,4)--(4,0); \fi % 斜线 \\
+		\ifnum\bLa=1 \draw[\cCol,thick] (4,0)--(4,4); \fi % 右竖
+		\fi\fi
+		\useasboundingbox (-0.5,-0.5) rectangle (4.5,4.5);
+	\end{tikzpicture}%
+}
+
+% 别名支持
+\newcommand{\HE}[1]{\HearoRender{#1}}
+\newcommand{\RO}[1]{\HearoRender{#1}}"""
+
+# Export a synchronized standalone copy for reuse by the main manuscript.
+with open(os.path.join(HERE, "he_ro_macros.tex"), "w", encoding="utf-8") as _mf:
+    _mf.write(HE_RO_MACROS.strip() + "\n")
+if not all(token in HE_RO_MACROS for token in
+           (r"\definecolor{HeColor}", r"\definecolor{RoColor}",
+            r"\newcommand{\HE}[1]", r"\newcommand{\RO}[1]")):
+    raise RuntimeError("Embedded HE/RO renderer is incomplete")
+
 
 TEX = r"""\documentclass[10pt,a4paper]{article}
 \usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage{amsmath,amssymb}\usepackage{booktabs,longtable,array}
-\usepackage[margin=2cm]{geometry}\usepackage[hidelinks]{hyperref}\usepackage{url}\usepackage{tikz}
+\usepackage[margin=2cm]{geometry}\usepackage[hidelinks]{hyperref}\usepackage{url}\usepackage{xcolor}\usepackage{tikz}
 \newcommand{\D}{\ensuremath{\mathrm{D}}}\newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\SYN}{\ensuremath{\mathsf{SYN}}}\newcommand{\DIF}{\ensuremath{\mathsf{DIF}}}\newcommand{\OR}{\ensuremath{\mathsf{OR}}}
 \newcommand{\XOR}{\ensuremath{\mathsf{XOR}}}\newcommand{\AND}{\ensuremath{\mathsf{AND}}}\newcommand{\NOT}{\ensuremath{\mathsf{NOT}}}
@@ -368,9 +545,10 @@ bit $k$ & chain bit & HE / KodE segment & RO / KodZ segment\\\midrule
 5 & $Y_2$ & left vertical & right vertical\\
 \bottomrule\end{tabular}\end{table}
 
-The following atlases enumerate all 64 byte codes in each frame. They use the
-HE and RO rendering macros in \texttt{he\_ro\_macros.tex}, shared with the main
-manuscript source. Optional guide marks in that renderer are presentation aids;
+The following atlases enumerate all 64 byte codes in each frame. Their HE/RO
+rendering macros are embedded in this standalone Supplement source; a synchronized
+copy is exported as \texttt{he\_ro\_macros.tex} for reuse by the main manuscript.
+Optional guide marks in that renderer are presentation aids;
 the six payload bits alone select the six primary segments. These are
 encoding/rendering references, not claims about phonetic assignment, historical
 origin, or optical implementation.
