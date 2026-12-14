@@ -1,0 +1,50 @@
+{
+ "V32a cumulative gates / levels: two binary adders, +combine, +translate, +Zctrl selection": [
+  true,
+  "116/25 152/34 287/62 323/71"
+ ],
+ "V32b the last cut is the adder of tria_add.v (SAT equivalence)": [
+  true,
+  ""
+ ],
+ "V33a ABC (-g simple): gates, inverters, levels": [
+  true,
+  "dual=404+42/56 sumcry=332+37/29 bin9=42+0/17 bin15=72+0/29"
+ ],
+ "V33b optimized dual adder equals its RTL (SAT)": [
+  true,
+  ""
+ ],
+ "V33c optimized SUM/CRY adder equals its RTL (SAT)": [
+  true,
+  ""
+ ],
+ "V38a the matched alternative equals tria_add on all inputs of both modes, N=9 (SAT), as written and after ABC": [
+  true,
+  ""
+ ],
+ "V38b matched alternative: gates, inverters, levels as written and after ABC (dual adder: 323/0/71 and 404/42/56)": [
+  true,
+  "raw 697/0/78  abc 489/37/31"
+ ],
+ "V34a D-mode SHIFTX right by k gives V/3^k rounded to the nearest integer, all raw words n=6, k=0..6": [
+  true,
+  "28672 cases"
+ ],
+ "V34b the digit identity holds on all 64 inputs with the result combine and fails on 6 without it": [
+  true,
+  "with 0, without 6"
+ ],
+ "V34c worked example of the paper: IRR (=1) + IIO (=4) gives digits TTI (=5), final carry O": [
+  true,
+  "TTI"
+ ],
+ "V35 SUM/CRY ripple adder netlist: result equals V(A)+V(B) on all raw operands, N=3 and N=5": [
+  true,
+  "0 wrong of 4096, 0 wrong of 1048576"
+ ],
+ "V37 sign of A-B equals the sign of its leading non-zero digit, final carry digit included: all 65536 raw operand pairs, N=4; omitting the carry digit fails": [
+  true,
+  "with carry 0 wrong, without 10070 wrong"
+ ]
+}

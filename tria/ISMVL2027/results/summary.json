@@ -1,0 +1,56 @@
+[
+ {
+  "script": "v04_verify.py",
+  "checks": "V1-V13 (S1-S13)",
+  "passed": "skipped",
+  "status": "no Yosys found"
+ },
+ {
+  "script": "v06_verify.py",
+  "checks": "V14-V20",
+  "passed": "skipped",
+  "status": "no Yosys found"
+ },
+ {
+  "script": "v07_verify.py",
+  "checks": "V21-V22",
+  "passed": "17 of 17",
+  "status": "pass"
+ },
+ {
+  "script": "v08_verify.py",
+  "checks": "V23-V24",
+  "passed": "10 of 10",
+  "status": "pass"
+ },
+ {
+  "script": "v09_verify.py",
+  "checks": "V25-V28",
+  "passed": "19 of 19",
+  "status": "pass"
+ },
+ {
+  "script": "v10_verify.py",
+  "checks": "V29, V36",
+  "passed": "26 of 26",
+  "status": "pass"
+ },
+ {
+  "script": "v11_verify.py",
+  "checks": "V30",
+  "passed": "16 of 16",
+  "status": "pass"
+ },
+ {
+  "script": "v12_verify.py",
+  "checks": "V31",
+  "passed": "5 of 5",
+  "status": "pass"
+ },
+ {
+  "script": "v13_verify.py",
+  "checks": "V32-V38",
+  "passed": "skipped",
+  "status": "no Yosys found"
+ }
+]

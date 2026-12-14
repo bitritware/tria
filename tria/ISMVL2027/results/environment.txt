@@ -1,0 +1,4 @@
+python 3.9.6
+numpy 2.0.2
+yosys: not found
+ABC is the copy built into Yosys; optimized figures use: abc -g simple

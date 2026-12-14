@@ -1,0 +1,22 @@
+{
+ "V31a SYN, DIF, OR, XOR, AND: compact (f_x, f_y) equals the canonical BID of the definition on all 9 canonical pairs (0 mismatches each)": [
+  true,
+  "mismatches {'SYN': 0, 'DIF': 0, 'OR': 0, 'XOR': 0, 'AND': 0}"
+ ],
+ "V31b NOT(B) = (not B_x, 0) = BID of sgn(1-B) and ANT(B) = (B_y, B_x) = BID of -B on the 3 canonical values": [
+  true,
+  ""
+ ],
+ "V31c compact OR and XOR equal the supplement sums of products on all 9 canonical pairs": [
+  true,
+  "raw pairs (of 16) on which they differ: {'OR': 0, 'XOR': 0}"
+ ],
+ "V31d no result of the seven chain-pair forms is the raw state 11 on canonical operands": [
+  true,
+  ""
+ ],
+ "V31d f_y = 0 identically for OR, XOR and NOT (their range is {0,+1})": [
+  true,
+  ""
+ ]
+}
