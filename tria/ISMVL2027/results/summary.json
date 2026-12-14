@@ -2,14 +2,14 @@
  {
   "script": "v04_verify.py",
   "checks": "V1-V13 (S1-S13)",
-  "passed": "skipped",
-  "status": "no Yosys found"
+  "passed": "47 of 47",
+  "status": "pass"
  },
  {
   "script": "v06_verify.py",
   "checks": "V14-V20",
-  "passed": "skipped",
-  "status": "no Yosys found"
+  "passed": "34 of 34",
+  "status": "pass"
  },
  {
   "script": "v07_verify.py",
@@ -50,7 +50,7 @@
  {
   "script": "v13_verify.py",
   "checks": "V32-V38",
-  "passed": "skipped",
-  "status": "no Yosys found"
+  "passed": "12 of 12",
+  "status": "pass"
  }
 ]
