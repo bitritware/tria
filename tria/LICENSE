@@ -1,0 +1,46 @@
+TRIA PROJECT RIGHTS NOTICE
+Copyright (c) 2026 Guangxian Cai.
+All rights reserved.
+
+LICENSING STATUS
+
+No general open-source license is currently granted for the original materials
+in the TRIA project directory (tria/). This notice is not an OSI-approved
+open-source license. Except for rights that cannot be restricted under
+applicable law and the limited permissions inherent in accessing this public
+GitHub repository, no permission is granted to reproduce, modify, redistribute,
+sublicense, or commercially exploit the original TRIA materials.
+
+SCOPE
+
+This notice applies to original TRIA materials in tria/, including source code,
+RTL models, reference and verification scripts, supplementary-source generators,
+documentation, diagrams, and result records, unless a file carries a different
+explicit notice. Third-party software, dependencies, fonts, and other materials
+remain subject to their respective licenses and terms.
+
+PATENT RIGHTS
+
+No express or implied license, authorization, or covenant is granted under any
+patent, patent application, or other industrial property right by this notice,
+by publication of the repository, or by permission to inspect or execute files.
+Any patent license or permission to implement, manufacture, use, offer, sell,
+or distribute a patent-protected implementation requires a separate written
+authorization from the relevant rights holder.
+
+PUBLICATION MATERIALS
+
+The ISMVL 2027 manuscript and supplementary publication material are not
+licensed by this notice. Their copyright, IEEE submission/publication status,
+and any publisher terms or agreements must be assessed separately. The
+submission status of the manuscript does not imply acceptance, publication,
+or transfer of copyright.
+
+THIRD-PARTY MATERIALS
+
+This notice does not replace or override licenses for third-party components.
+Before redistributing any dependency or third-party material, consult its
+original license and notices.
+
+For permissions beyond the limited access provided by GitHub, contact the
+repository owner through the GitHub project page.
