@@ -1,29 +1,24 @@
-TRIA
+# ware
 
-Executable models, RTL and verification scripts for **TRIA: A Mode-Switched Dual-Chain Architecture for Binary and
-Balanced-Ternary Computing** (submitted to ISMVL 2027).
+Research software, executable models, RTL, and reproducibility packages for computational architectures.
 
-TRIA stores each balanced-ternary digit in a bit pair (BID). One mode flag, `Zctrl`, selects whether the two stored chains
-are read as two independent binary words or as one difference-coupled balanced-ternary word. Boolean functions of the bit
-pairs compose into all 19 683 two-operand three-valued functions (XY3, G3, C9), and a balanced-ternary adder is built from
-two binary adders followed by combine and translate stages.
+This repository keeps each research project in its own directory. Project-level documentation, citation metadata, and rights notices are maintained with the corresponding project rather than assumed to apply repository-wide.
 
-| directory | contents |
-| --- | --- |
-| `ISMVL2027/` | reference models, Verilog, check scripts, logs and results behind the paper; start with `ISMVL2027/README.md` |
+| Project | Description | Entry point |
+|---|---|---|
+| **TRIA** | A mode-switched dual-chain architecture for binary and balanced-ternary computing; includes RTL, reference models, verification scripts, result records, and supplementary-source generation. | [`tria/README.md`](tria/README.md) |
 
-Reproduce the checks:
+## TRIA — ISMVL 2027
 
-```
-cd ISMVL2027
-pip install numpy yowasp-yosys
-python3 run_all.py
-```
+- [TRIA project overview](tria/README.md)
+- [ISMVL 2027 submission archive and reproduction instructions](tria/ISMVL2027/README.md)
+- [RTL models](tria/ISMVL2027/rtl/)
+- [Verification scripts](tria/ISMVL2027/verify/)
+- [Results and run records](tria/ISMVL2027/results/)
+- [Supplement source and generator](tria/ISMVL2027/supplement/)
 
-The summary ends with `ALL PASS` only if every script ran and every check passed; `--quick` skips the scripts that need
-Yosys and ends with `PARTIAL PASS`.
+The ISMVL 2027 directory is a version-specific research and submission archive. The manuscript was submitted for possible publication; this repository does not imply acceptance or publication.
 
-Not covered: area, delay or power after technology mapping, register-file or cache implementations, and any physical
-optical device.
+## Repository and rights policy
 
-Licence: not yet chosen.
+There is no repository-wide open-source license. Each project states its own copyright, license, and publication-material boundaries. For TRIA, see [`tria/LICENSE`](tria/LICENSE). Public availability of a repository is not, by itself, a grant of copyright, patent, or commercial-use rights.
