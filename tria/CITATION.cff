@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use the TRIA source code, RTL models, or verification package, please cite this repository and the associated manuscript. Cite a versioned archive or DOI when one becomes available."
+title: "TRIA: Research Models, RTL, and Verification Package"
+authors:
+  - family-names: Cai
+    given-names: Guangxian
+    orcid: "https://orcid.org/0009-0003-2227-2162"
+repository-code: "https://github.com/bitritware/ware/tree/master/tria"
+abstract: >
+  Research source, RTL models, reference models, verification scripts, and
+  reproducibility records for TRIA, a mode-switched dual-chain architecture
+  for binary and balanced-ternary computing. The ISMVL 2027 submission
+  package is preserved under tria/ISMVL2027. This citation metadata describes
+  the TRIA research-code project and does not grant copyright or patent rights
+  or assign a license to the manuscript or supplementary publication material.
+keywords:
+  - balanced ternary
+  - dual-chain architecture
+  - BID encoding
+  - multi-valued computing
+  - RTL
+  - verification
+preferred-citation:
+  type: unpublished
+  title: "TRIA: A Mode-Switched Dual-Chain Architecture for Binary and Balanced-Ternary Computing"
+  authors:
+    - family-names: Cai
+      given-names: Guangxian
+      orcid: "https://orcid.org/0009-0003-2227-2162"
+  year: 2026
+  url: "https://github.com/bitritware/ware/tree/master/tria/ISMVL2027"
+  notes: "Manuscript submitted for possible publication at the 2027 IEEE International Symposium on Multiple-Valued Logic (ISMVL 2027); not an acceptance or publication citation."
