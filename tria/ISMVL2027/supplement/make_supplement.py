@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates tria_ismvl2027_v1_supplement.tex: every table is computed here from the definitions and asserted against the
 statements of the paper; the check inventory is read from ../results/*_results.json.   python3 make_supplement.py
-then: pdflatex tria_ismvl2027_v1_supplement.tex (twice)."""
+he_ro_macros.tex is read and embedded in the generated .tex, which is then standalone.\nthen: pdflatex tria_ismvl2027_v1_supplement.tex (twice)."""
 import itertools, json, math, os, glob, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); RES = os.path.join(HERE, "..", "results")
 D = (-1, 0, 1); sgn = lambda v: (v > 0) - (v < 0)
@@ -245,6 +245,9 @@ S2sum = "\n".join("\\texttt{%s} & %s & %s & %s\\\\" % (esc(r["script"]), esc(r["
 ENV = esc("; ".join(l[:70] for l in env))
 
 # ------------------------------------------------------------------ emit
+with open(os.path.join(HERE, "he_ro_macros.tex"), encoding="utf-8") as _mf:
+    HE_RO_MACROS = _mf.read().strip()
+
 TEX = r"""\documentclass[10pt,a4paper]{article}
 \usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage{amsmath,amssymb}\usepackage{booktabs,longtable,array}
 \usepackage[margin=2cm]{geometry}\usepackage[hidelinks]{hyperref}\usepackage{url}\usepackage{tikz}
@@ -253,7 +256,7 @@ TEX = r"""\documentclass[10pt,a4paper]{article}
 \newcommand{\XOR}{\ensuremath{\mathsf{XOR}}}\newcommand{\AND}{\ensuremath{\mathsf{AND}}}\newcommand{\NOT}{\ensuremath{\mathsf{NOT}}}
 \newcommand{\ANT}{\ensuremath{\mathsf{ANT}}}\newcommand{\SUM}{\ensuremath{\mathsf{SUM}}}\newcommand{\CRY}{\ensuremath{\mathsf{CRY}}}
 \DeclareMathOperator{\sgn}{sgn}\newcommand{\Zc}{\ensuremath{Z_{\mathrm{ctrl}}}}
-\input{he_ro_macros.tex}
+%(HE_RO_MACROS)s
 \title{Supplement to\\ \emph{TRIA: A Mode-Switched Dual-Chain Architecture for Binary and Balanced-Ternary Computing}}
 \author{Guangxian (Daway) Cai\\ Independent Researcher\\ ORCID: 0009-0003-2227-2162}\date{Supplement v1.0 for manuscript tria\_ismvl2027\_v1.0}
 \emergencystretch=4em\sloppy\begin{document}\maketitle
@@ -438,6 +441,7 @@ a measured comparator. The matched-alternative comparison of Section 8 is one sy
 \end{document}
 """
 subs = dict(ENV=ENV, NT=ntot, NF=nfail, S2=S2, S2sum=S2sum, S3=S3, S4=S4, S5=S5, S6=S6, S7a=S7a, S7b=S7b, S7c=S7c, S8a=S8a, S8b=S8b,
+            HE_RO_MACROS=HE_RO_MACROS,
             XY3=XY3, HE_ATLAS=HE_ATLAS, RO_ATLAS=RO_ATLAS,
             C1="%d / %d" % (costs["add_chai9"][0], costs["add_chai9"][2]), S9a=S9a, S9b=S9b, S9c=S9c)
 open(os.path.join(HERE, "tria_ismvl2027_v1_supplement.tex"), "w").write(TEX % subs)
