@@ -1,0 +1,863 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\edef\triarm{\rmdefault}
+\usepackage{lmodern}
+\renewcommand{\rmdefault}{\triarm}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\newcommand{\D}{\ensuremath{\mathrm{D}}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\SYN}{\ensuremath{\mathsf{SYN}}}
+\newcommand{\DIF}{\ensuremath{\mathsf{DIF}}}
+\newcommand{\OR}{\ensuremath{\mathsf{OR}}}
+\newcommand{\XOR}{\ensuremath{\mathsf{XOR}}}
+\newcommand{\AND}{\ensuremath{\mathsf{AND}}}
+\newcommand{\NOT}{\ensuremath{\mathsf{NOT}}}
+\newcommand{\ANT}{\ensuremath{\mathsf{ANT}}}
+\newcommand{\SUM}{\ensuremath{\mathsf{SUM}}}
+\newcommand{\CRY}{\ensuremath{\mathsf{CRY}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Zc}{\ensuremath{Z_{\mathrm{ctrl}}}}
+\newcommand{\op}[1]{\textsf{#1}}
+\newcommand{\Bm}{\textbf{B}-mode}
+\newcommand{\Dm}{\textbf{D}-mode}
+\newtheorem{proposition}{Proposition}
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
+
+\usepackage{array}
+
+%=====================================================================
+%
+% author: Guangxian(Daway)Cai  蔡光贤
+% https://orcid.org/0009-0003-2227-2162
+% 
+%=====================================================================
+
+% ---------------------------------------------------------------- switches
+\newif\ifanon
+%\anontrue
+\anonfalse            % set \anontrue if the review is double-blind
+
+\newif\ifdraft
+\draftfalse           % \draftfalse once the AI-use disclosure is written
+
+%========================================
+% HERO-KODE/KODEZ (河文洛字符号编码）
+% ================= 参数调整区 =================
+\newcommand{\GoaWidth}{0.3}     % 卦宽度  {0.5}
+\newcommand{\GoaYaoGap}{0.02}   % 爻间距 (y轴方向) {0.05}
+\newcommand{\GoaYaoThin}{0.7pt} % 爻线条粗细 {1.2pt}
+\newcommand{\GoaYinGap}{0.06}   % 阴爻中间断口宽度 {0.08} 
+% =============================================
+
+\newcommand{\Goa}[1]{%
+	\begin{tikzpicture}[
+		baseline=.55ex,  %.8ex
+		line width=\GoaYaoThin, 
+		line cap=butt
+		]
+		\foreach \i in {0,...,5} {
+			\pgfmathsetmacro{\currentbit}{int(mod(floor(#1 / 2^\i), 2))}
+			\pgfmathsetmacro{\ypos}{\i * (\GoaYaoThin/28. + \GoaYaoGap)}  %(\GoaYaoThin/28.45 + \GoaYaoGap)
+			\ifnum\currentbit=1
+			\draw (0, \ypos) -- (\GoaWidth, \ypos);
+			\else
+			\pgfmathsetmacro{\leftEnd}{(\GoaWidth - \GoaYinGap) / 2}
+			\pgfmathsetmacro{\rightStart}{(\GoaWidth + \GoaYinGap) / 2}
+			\draw (0, \ypos) -- (\leftEnd, \ypos);
+			\draw (\rightStart, \ypos) -- (\GoaWidth, \ypos);
+			\fi
+		}
+	\end{tikzpicture}%
+}
+
+% ================= 盲文样式参数 =================
+\newcommand{\BlindSize}{1.4mm}   % 点与点之间的中心间距 {1.8mm} 
+\newcommand{\DotRad}{0.4mm}      % 圆点的半径 {0.6mm} 
+\newcommand{\BlindLineWidth}{0.6pt} % 空心圆的线条粗细 {0.4pt}
+\newcommand{\BlindShift}{-0.8ex} % 垂直对齐偏移量（根据汉字微调） {-0.8ex} 
+% ===============================================
+
+\newcommand{\Blind}[1]{%
+	\begin{tikzpicture}[
+		baseline={([yshift=\BlindShift]current bounding box.center)},
+		x=\BlindSize, y=\BlindSize,
+		line width=\BlindLineWidth
+		]
+		\foreach \i in {0,...,5} {
+			\pgfmathsetmacro{\bit}{int(mod(floor(#1 / 2^\i), 2))}
+			\pgfmathsetmacro{\col}{floor(\i / 3)}
+			\pgfmathsetmacro{\row}{2 - mod(\i, 3)}
+			
+			\ifnum\bit=1
+			\fill (\col, \row) circle (\DotRad);
+			\else
+			\draw (\col, \row) circle (\DotRad);
+			\fi
+		}
+		\useasboundingbox (-0.5, -0.5) rectangle (1.5, 2.5);
+	\end{tikzpicture}%
+}
+
+% --- 颜色配置 ---
+\definecolor{HeColor}{HTML}{111111} %1A5F7A
+\definecolor{RoColor}{HTML}{111111}
+\definecolor{RefColor}{HTML}{EEEEEE}
+\definecolor{GuideLine}{HTML}{888888} % 定制辅助线颜色159947
+\newcommand{\HearoScale}{1.0}
+
+% --- 智能渲染引擎 V2 ---
+\newcommand{\HearoRender}[1]{%
+	%\begin{tikzpicture}[scale=\HearoScale, x=1.1mm, y=1.1mm, line cap=round, baseline=(current bounding box.center)]
+	\begin{tikzpicture}[
+		scale=\HearoScale, 
+		x=0.8mm,  %x=1.1mm,
+		y=0.8mm,  %y=1.1mm, 
+		line cap=round, 
+		% 修改这里：将中心点下移 0.6ex，相当于把整个图片上抬
+		% 0.6ex 约等于汉字中心点相对于基准线的高度
+		baseline={([yshift=-0.8ex]current bounding box.center)}
+		]
+		
+		% 1. 基础数据计算
+		\pgfmathtruncatemacro{\total}{#1}
+		\pgfmathtruncatemacro{\prefix}{floor(\total/64)} 
+		\pgfmathtruncatemacro{\low}{mod(\total, 64)}
+		
+		% 提取低6位比特 (使用更直观的命名)
+		%方案A
+		\pgfmathtruncatemacro{\bDo}{mod(\low, 2)}
+		\pgfmathtruncatemacro{\bRe}{mod(floor(\low/2), 2)}
+		\pgfmathtruncatemacro{\bMi}{mod(floor(\low/4), 2)}
+		\pgfmathtruncatemacro{\bFa}{mod(floor(\low/8), 2)}
+		\pgfmathtruncatemacro{\bSo}{mod(floor(\low/16), 2)}
+		\pgfmathtruncatemacro{\bLa}{mod(floor(\low/32), 2)}
+		
+		
+		% 2. 背景参考格 (所有符号共有)
+		\foreach \r in {0,1,2} \foreach \c in {0,1,2} 
+		\fill[RefColor] (\c*2, \r*2) circle (0.15);
+		
+		% 3. 条件分发渲染逻辑
+		\ifnum\prefix=2 
+		% ================= HE: 方案 B =================
+		\def\cCol{HeColor}
+		% --- A. 特定符号定制辅助线 (正交线段填补) ---
+		% 逻辑：如果是 0x81, 0x84, 0xA0 等，画出未被占据的“架子”
+		\ifnum\total=128 % 0x80 辅助-点
+		\fill[GuideLine] (0,0) circle (0.2) (2,0) circle (0.2) (4,0) circle (0.2) 
+		(0,2) circle (0.2) (2,2) circle (0.2)  (4,2) circle (0.2) 
+		(0,4) circle (0.2) (2,4) circle (0.2) (4,4)  circle (0.2)  ;
+		\fi
+		\ifnum\total=129 % 0x81 辅助-双竖
+		\draw[GuideLine, thick,dash pattern=on 1pt off 1pt] (1.2,0)--(1.2,4) (2.8,0)--(2.8,4);
+		\fi
+		\ifnum\total=131 % 0x83 辅助-双竖
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (1.2,2)--(1.2,4) (2.8,2)--(2.8,4);
+		\fi
+		\ifnum\total=132 % 0x84 辅助-双竖
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (1.2,0)--(1.2,4) (2.8,0)--(2.8,4);
+		\fi
+		\ifnum\total=133 % 0x85 辅助-双竖
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (1.2,0)--(1.2,4) (2.8,0)--(2.8,4);
+		\fi
+		\ifnum\total=134 % 0x86 辅助-双竖
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (1.2,0)--(1.2,2) (2.8,0)--(2.8,2);
+		\fi
+		\ifnum\total=136 % 0x88 辅助-双横
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (0,1.2)--(4,1.2) (0,2.8)--(4,2.8);
+		\fi
+		\ifnum\total=152 % 0x98 辅助-双横
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (0,1.2)--(2,1.2) (0,2.8)--(2,2.8);
+		\fi
+		\ifnum\total=160 % 0xA0 辅助-双横
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (0,1.2)--(4,1.2) (0,2.8)--(4,2.8);
+		\fi
+		\ifnum\total=168 % 0xA8 辅助-双横
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (0,1.2)--(4,1.2) (0,2.8)--(4,2.8);
+		\fi
+		\ifnum\total=176 % 0xB0 辅助-双横
+		\draw[GuideLine, thick, dash pattern=on 1pt off 1pt] (2,1.2)--(4,1.2) (2,2.8)--(4,2.8);
+		\fi
+		
+		\ifnum\bDo=1 \draw[\cCol,thick] (0,0)--(4,0); \fi % 底横
+		\ifnum\bRe=1 \draw[\cCol,thick] (0,2)--(4,2); \fi % 中横
+		\ifnum\bMi=1 \draw[\cCol,thick] (0,4)--(4,4); \fi % 顶横
+		\ifnum\bFa=1 \draw[\cCol,thick] (4,0)--(4,4); \fi % 右竖
+		\ifnum\bSo=1 \draw[\cCol,thick] (2,0)--(2,4); \fi % 中竖
+		\ifnum\bLa=1 \draw[\cCol,thick] (0,0)--(0,4); \fi % 左竖
+		
+		\else\ifnum\prefix=3
+		% ================= RO: 方案 A =================
+		\def\cCol{RoColor}
+		
+		\ifnum\total=192 % 0xC0
+		\fill[GuideLine] (0,0) circle (0.2) (4,0) circle (0.2) (0,4) circle (0.2) (4,4) circle (0.2) ;
+		\fi
+		\ifnum\total=193 % 0xC1
+		\fill[GuideLine] (0,0) circle (0.2) (4,0) circle (0.2) ;
+		\fi
+		\ifnum\total=194 % 0xC2
+		\fill[GuideLine]  (0,4) circle (0.2) (4,0) circle (0.2) ;
+		\fi
+		\ifnum\total=195 % 0xC3
+		\fill[GuideLine]  (4,0) circle (0.2) ;
+		\fi
+		\ifnum\total=196 % 0xC4
+		\fill[GuideLine] (0,4) circle (0.2) (4,4) circle (0.2);
+		\fi
+		\ifnum\total=198 % 0xC6
+		\fill[GuideLine] (0,4) circle (0.2) ;
+		\fi
+		\ifnum\total=200 % 0xC8
+		\fill[GuideLine] (4,0) circle (0.2) (4,4) circle (0.2);
+		\fi
+		\ifnum\total=202 % 0xCA
+		\fill[GuideLine] (4,0) circle (0.2) ;
+		\fi
+		\ifnum\total=203 % 0xCB
+		\fill[GuideLine] (4,0) circle (0.2) ;
+		\fi
+		\ifnum\total=208 % 0xD0
+		\fill[GuideLine] (0,0) circle (0.2) (4,4) circle (0.2);
+		\fi
+		\ifnum\total=209 % 0xD1
+		\fill[GuideLine] (0,0) circle (0.2) ;
+		\fi
+		\ifnum\total=212 % 0xD4
+		\fill[GuideLine] (4,4) circle (0.2) ;
+		\fi
+		\ifnum\total=216 % 0xD8
+		\fill[GuideLine] (4,4) circle (0.2) ;
+		\fi
+		\ifnum\total=220 % 0xDC
+		\fill[GuideLine] (4,4) circle (0.2) ;
+		\fi
+		\ifnum\total=224 % 0xE0
+		\fill[GuideLine] (0,0) circle (0.2) (0,4) circle (0.2) ;
+		\fi
+		\ifnum\total=226% 0xE2
+		\fill[GuideLine]  (0,4) circle (0.2) ;
+		\fi
+		\ifnum\total=240% 0xF0
+		\fill[GuideLine]  (0,0) circle (0.2) ;
+		\fi
+		\ifnum\total=241% 0xF1
+		\fill[GuideLine]  (0,0) circle (0.2) ;
+		\fi
+		
+		\ifnum\bDo=1 \draw[\cCol,thick] (0,4)--(4,4); \fi % 顶横
+		\ifnum\bRe=1 \draw[\cCol,thick] (0,0)--(4,4); \fi % 斜线 /
+		\ifnum\bMi=1 \draw[\cCol,thick] (0,0)--(4,0); \fi % 底横
+		\ifnum\bFa=1 \draw[\cCol,thick] (0,0)--(0,4); \fi % 左竖
+		\ifnum\bSo=1 \draw[\cCol,thick] (0,4)--(4,0); \fi % 斜线 \
+		\ifnum\bLa=1 \draw[\cCol,thick] (4,0)--(4,4); \fi % 右竖
+		\fi\fi
+		
+		\useasboundingbox (-0.5,-0.5) rectangle (4.5,4.5);
+	\end{tikzpicture}%
+}
+
+% 别名支持
+\newcommand{\HE}[1]{\HearoRender{#1}}
+\newcommand{\RO}[1]{\HearoRender{#1}}
+
+%=====================================================================
+% begin document （文档开始） 
+%=====================================================================
+
+\begin{document}
+\title{TRIA: A Mode-Switched Dual-Chain Architecture for Binary and Balanced-Ternary Computing}
+	
+\ifanon
+\author{\IEEEauthorblockN{Anonymous Author(s)}}
+\else
+\author{\IEEEauthorblockN{Guangxian (Daway) Cai}
+	\IEEEauthorblockA{Independent Researcher\\
+		ORCID: 0009-0003-2227-2162}}
+\fi	
+	
+\maketitle
+
+\newif\ifshowieeenotice
+\showieeenoticetrue   % 显示声明；改为 \showieeenoticefalse 则隐藏
+%\showieeenoticefalse
+\ifshowieeenotice
+\begingroup
+\renewcommand\thefootnote{}\footnotetext{%
+	This work has been submitted to the IEEE for possible publication. Copyright may be transferred without notice, after which this version may no longer be accessible.%
+}%
+\endgroup
+\fi
+
+%=====================================================================
+%    摘要
+%=====================================================================
+\begin{abstract}
+Binary architectures typically represent three-way comparisons with Boolean predicates, flags, or branches, not first-class signed relational values. Chai's $\DIF(a,b)=\sgn(a-b)$ yields a relation in $\D=\{-1,0,+1\}$ (yin, zon, yang). TRIA stores each position as a DNA-inspired four-state Basic Information Unit (BID), a pair $(x,y)$ read as $x-y$, with \texttt{00} and \texttt{11} both projecting to zero. \Zc{} selects decoupled binary or coupled balanced-ternary mode. Two binary adders plus combine-and-translate logic form a ternary adder. Differencing XY3 Boolean-function pairs yields 27 unary G3 operators; three G3 branches form C9, spanning all 19\,683 functions $\D^2\to\D$, including Chai's two-operand operators and ternary sum and carry.
+\end{abstract}
+
+%=====================================================================
+%    关键字
+%=====================================================================
+\begin{IEEEkeywords}
+balanced ternary, dual-chain architecture, bit-pair storage, reconfigurable ternary functions, mode control, optical interference logic, three-way comparison
+\end{IEEEkeywords}
+
+%=====================================================================
+%  I 引言
+%=====================================================================
+\section{Introduction}
+Comparing two values has three outcomes, but binary hardware does not usually keep them as one signed value. A compare instruction sets flag bits for a following branch or conditional move, and a packed compare writes a mask that answers one predicate per element~\cite{intelsdm}. Power ISA~3.0 (\texttt{setb}) can turn a condition-register field into $-1,0,+1$ in a general register, which is then processed as a binary integer~\cite{powerisa}. The Chai algebra~\cite{caiChai} treats the outcome itself as a value: replacing the constant of Boolean negation $1-b$ by a parameter gives $\DIF(a,b)=\sgn(a-b)$, with $\NOT(b)=\DIF(1,b)$ and $\ANT(b)=\DIF(0,b)=-b$.
+
+TRIA gives this value a storage form and a datapath. The unit of storage is a bit pair $(x,y)$, a BID; the analogy with DNA is structural, two chains paired position by position. A one-bit flag, \Zc, makes the two chains either two independent binary words or one balanced-ternary word. Balanced ternary is a natural system for signed arithmetic~\cite{knuth1997} and has been built in hardware~\cite{brusentsov2011,lin2011}; TRIA reaches it with binary devices.
+
+The paper contributes: (i)~the BID data model and the mode-switched dual-chain architecture (Sects.~\ref{sec:data} and~\ref{sec:arch}); (ii)~a relation unit in three levels, XY3, G3 and C9, with the chain-pair forms and configuration words of the Chai operators (Sect.~\ref{sec:c9}); (iii)~a ternary adder made of two binary adders with combine and translate stages, correct for every width, with its cost stage by stage (Sects.~\ref{sec:add} and~\ref{sec:eval}). The paper specifies an architecture and a datapath, not an instruction set.
+
+\emph{Prior disclosure.} The dual-chain principle, the BID, the XY3/G3/C9 structure with its T9ID configuration space, the dual-adder flow, parts of the arithmetic and operator mappings, an optical 2-to-3 element with its sub-elements, an optical full-adder cascade and orthogonal propagation planes were disclosed in a patent family~\cite{caiPCT,caiCN}; they are not claimed as new here. The three-valued operators and their Boolean sub-algebra are results of Chai~\cite{caiChai}, used here and not claimed. This paper gives a unified, executable specification of these parts: a canonical chain-pair formulation of the operators checked against their definitions, a width-independent correctness proof of the adder, its stage-by-stage cost with ABC and SAT checks, and a public verification suite.
+
+%=====================================================================
+% II BID 比得数据模型
+%=====================================================================
+\section{BID Data Model}\label{sec:data}
+%=====================================================================
+% II.1 位对比得及其读数
+%=====================================================================
+\subsection{The bit pair and its readings}
+A BID is a pair $(x,y)$ with $x,y\in\{0,1\}$, stored as the 2-bit code \texttt{0b[}$yx$\texttt{]}, $y$ the high bit. All four raw states are distinct in storage. A viewing direction $r\in\{0,1,2,3\}$ selects a reading
+\begin{equation}
+	\mathrm{EZ}(r,x,y)=x+y\exp(\mathrm{i}r\pi/2),
+\end{equation}
+which gives, for $r=0,1,2,3$ and with $\mathrm{i}$ the imaginary unit,
+\begin{equation}
+	c=x+y,\quad e=x+\mathrm{i}y,\quad d=x-y,\quad f=x-\mathrm{i}y .
+\end{equation}
+The sum reading $c\in\{0,1,2\}$ (UTRIT) and the difference reading $d\in\D$ (TRIT) are non-injective three-valued projections of the raw states. The readings $e$, $f=\bar e$ and $q=d+2xy\in\{-1,0,1,2\}$ are injective four-valued readings (Table~\ref{tab:bid}). Arithmetic in \Dm{} uses $d$; the four-valued readings are views, and no four-valued arithmetic unit is built on them. Since $x=(c+d)/2$ and $y=(c-d)/2$, the pair $(d,c)$ also recovers the state, and $c^2-d^2=4xy$.
+%=====================================================================
+% 表I： 四种原始 BID 比得状态及其读数
+%=====================================================================
+\begin{table}[t]
+	\centering\scriptsize
+	\setlength{\tabcolsep}{6pt}
+	\caption{The four raw BID states and their readings.}
+	\label{tab:bid}
+	\begin{tabular}{cccccccc}
+		\toprule
+		\texttt{0b[yx]} & $(x,y)$ & $c$ & $d$ & $e$ & $f$ & $q$ & Name\\
+		\midrule
+		\texttt{00} & $(0,0)$ & $0$ & $0$ & $0$ & $0$ & $0$ & O\\
+		\texttt{01} & $(1,0)$ & $1$ & $+1$ & $1$ & $1$ & $+1$ & I\\
+		\texttt{10} & $(0,1)$ & $1$ & $-1$ & $\mathrm{i}$ & $-\mathrm{i}$ & $-1$ & T\\
+		\texttt{11} & $(1,1)$ & $2$ & $0$ & $1+\mathrm{i}$ & $1-\mathrm{i}$ & $2$ & R\\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+The canonical difference states are T, O and I; Chai names the three differences yin, zon and yang~\cite{caiChai}. On a balance scale $x$ and $y$ are the two pans and $d$ is the tilt, so \texttt{00} and \texttt{11} balance alike: R is also zon, but remains a distinct stored state.
+
+%=====================================================================
+% II.2 把比较存为一个位对（比得）
+%=====================================================================
+\subsection{A comparison as a stored pair}
+For ordered operands $a$ and $b$, the predicate pair $(x,y)=(a>b,\;b>a)$ is a BID with $d=\DIF(a,b)$, and the state \texttt{11} does not occur. A three-way result is therefore stored and processed further without an intermediate branch or a conversion to a binary integer; the comparator itself is unchanged and the BID is the storage and processing format of its three-way result. Two multi-digit words are compared by the leading non-zero digit of $A-B$, the final carry digit included (Sect.~\ref{sec:add}); this is a property of the difference, no comparator circuit is evaluated, and no performance advantage over flag-based comparison is claimed. For single bits the pair is $(a\wedge\neg b,\;b\wedge\neg a)$.
+
+%=====================================================================
+% II.3 Combine 合并（比合）
+%=====================================================================
+\subsection{Combine}
+With $h=x\wedge y$, $\mathrm{Combine}(x,y)=(x\oplus h,\;y\oplus h)$. It maps \texttt{11} to \texttt{00}, leaves the other three states unchanged and preserves $d$. XY3, G3 and C9 apply it to their inputs and the adder to its result pairs. When a combined pair is written back, the value is kept but the information that the pair was \texttt{11} is not.
+
+%=====================================================================
+% 表 II：单位（太一：tria=1trit=bitrit，太亚：trya=3trit=tryte=bitryte)
+%=====================================================================
+\begin{table}[t]
+	\centering\scriptsize\setlength{\tabcolsep}{5pt}
+	\caption{Units.}
+	\label{tab:units}
+	\begin{tabular}{lcccc}\toprule
+		abstract unit & \code{tria} & \code{trya} & \code{tword} & \code{triad}\\\midrule
+		ternary unit & \code{trit} & \code{tryte} & \code{2-trytes} & \code{3-trytes}\\
+		bitrit unit & \code{bitrit} & \code{bitryte} & \code{2-bitrytes} & \code{3-bitrytes}\\\midrule
+		BIDs / bits & 1 / 2 & 3 / 6 & 6 / 12 & 9 / 18\\
+		holds & one digit & one G3ID & six digits & one T9ID\\\bottomrule
+	\end{tabular}
+\end{table}
+
+%=====================================================================
+% II.4 单位与数制标记
+%=====================================================================
+\subsection{Units and numerals}
+Table~\ref{tab:units} gives the units; a \code{tword} is a word of six digits. A numeral prefix selects a numerical reading of a digit string $a_{N-1}\dots a_0$, $a_i\in\{0,1,2\}$, with $U=\sum_ia_i3^i$ (Table~\ref{tab:num}); for example $\code{0t102}=9-1=8$. A numeral is \emph{ordered} when equal-width digit strings sort like their values. The prefix, not the glyph, fixes the meaning of a digit. These are readings, not further BID types; \code{0c} does not determine the pairs, since $c=1$ is both \texttt{01} and \texttt{10}.
+
+%=====================================================================
+% 表 III：宽度为 N 的数制
+%=====================================================================
+\begin{table}[b]
+	\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+	\caption{Numerals of width $N$, with $M=(3^N-1)/2$.}
+	\label{tab:num}
+	\begin{tabular}{@{}llll@{}}\toprule
+		prefix & value & negation & ordered\\\midrule
+		\code{0c} & $U$ (unsigned) & --- & yes\\
+		\code{0t} & $0,1,2\mapsto0,+1,-1$ & swap $1,2$ & no\\
+		\code{0k} & $U$ if $U\le M$, else $U-3^N$ & $a_i\!\to\!2{-}a_i$, $+1$ mod $3^N$ & no\\
+		\code{0s} & $U-M=\sum(a_i-1)3^i$ & $a_i\!\to\!2-a_i$ & yes\\\bottomrule
+	\end{tabular}
+\end{table}
+
+%=====================================================================
+% 图 1：TRIA 双链架构。
+%=====================================================================
+\begin{figure*}[t]
+	\centering
+	\resizebox{0.93\textwidth}{!}{%
+		\begin{tikzpicture}[>=Stealth,font=\footnotesize,
+			stor/.style={draw,fill=black!10,rounded corners=1.5pt,inner sep=4pt,align=center,minimum width=2.6cm},
+			box/.style={draw,rounded corners=1.5pt,inner sep=4pt,align=left,text width=7.3cm,minimum height=1.8cm}]
+			\node[stor] (X) at (0,0.7) {$X$ chain\\$x_{N-1}\dots x_0$};
+			\node[stor] (Y) at (0,-0.7) {$Y$ chain\\$y_{N-1}\dots y_0$};
+			\node[draw,dotted,fit=(X)(Y),inner sep=6pt] (st) {};
+			\node[align=center,above=1pt of st] {\textbf{BID storage}};
+			\node[draw,rounded corners=1.5pt,inner sep=4pt,align=center,minimum height=2.7cm,minimum width=1.3cm] (sw) at (4.0,0) {\Zc\\[2pt]path\\select};
+			\node[box] (B) at (9.4,1.0) {\textbf{B-mode} ($\Zc{=}0$): two binary lanes\\
+				value $X_2=\sum x_i2^i$, $Y_2=\sum y_i2^i$; weight $2^i$\\ \op{ADD}, \op{AND}, \op{OR}, \op{XOR}\\ $\op{SHIFT}(m,n)$: left $2^mX_2,\ 2^nY_2$; right logical};
+			\node[box] (Dd) at (9.4,-1.0) {\textbf{D-mode} ($\Zc{=}1$): difference coupling\\
+				value $V=\sum(x_i-y_i)3^i=X_3-Y_3$; weight $3^i$\\ XY3/G3/C9, \SUM/\CRY, dual adder\\ $\op{SHIFT}(m,n)$: left $3^mX_3-3^nY_3$; right Sect.~\ref{sec:shift}};
+			\node[stor] (R) at (15.6,0) {result chains\\$X',Y'$};
+			\draw[->] (st.east) -- (sw.west);
+			\draw[->] (sw.east |- B.west) -- (B.west);
+			\draw[->] (sw.east |- Dd.west) -- (Dd.west);
+			\draw[->] (B.east) -- ++(0.5,0) |- (R.north west);
+			\draw[->] (Dd.east) -- ++(0.5,0) |- (R.south west);
+			\draw[->,dashed] (R.south) -- ++(0,-2.0) -| node[pos=0.25,above,font=\scriptsize]{result is written to a destination register} ($(st.west)+(-0.5,0)$) -- (st.west);
+	\end{tikzpicture}}
+	\caption{TRIA dual-chain architecture. The same stored BIDs feed both paths; \Zc{} selects the reading, the weight and the path.}
+	\label{fig:arch}
+\end{figure*}
+
+%=====================================================================
+% III 双链架构 
+%=====================================================================
+\section{Dual-Chain Architecture}\label{sec:arch}
+%=====================================================================
+% III.1 链与模式标志
+%=====================================================================
+\subsection{Chains and the mode flag \Zc}
+A word of $N$ positions is held as an $X$ chain and a $Y$ chain (Fig.~\ref{fig:arch}). The one-bit architectural flag \Zc{} selects the reading and the execution path:
+\begin{itemize}
+	\item \Bm{} ($\Zc=0$): $X$ and $Y$ are independent binary words, $X_2=\sum_ix_i2^i$ and $Y_2=\sum_iy_i2^i$, on two ordinary binary datapaths.
+	\item \Dm{} ($\Zc=1$): the chains are one balanced-ternary word
+\begin{equation}
+	V=\sum_i(x_i-y_i)3^i=X_3-Y_3,
+\end{equation}
+	where $X_3=\sum_ix_i3^i$ and $Y_3=\sum_iy_i3^i$, handled by the units of Sects.~\ref{sec:c9} and~\ref{sec:add}.
+\end{itemize}
+\Zc{} belongs to the execution context of a core and is saved and restored with it. Switching it converts no stored bit; a new mode takes effect after in-flight operations that depend on the old one have drained. One mode is active per context: keeping live values that are read as binary and as ternary at the same time needs tags or conversion, which this specification does not define. Only a \Dm{} write-back is lossy: it stores new pairs, so a return to \Bm{} does not restore two chains whose bits cancelled. The published specification~\cite{caiCN} describes a flag initialized by a virtual-machine monitor and an instruction controller that switches selected cores.
+
+%=====================================================================
+% III.2 SHIFT：同一位移，两种权重
+%=====================================================================
+\subsection{SHIFT: one bit move, two weights}\label{sec:shift}
+$\op{SHIFT}(m,n)$ moves the $X$ chain by $m$ and the $Y$ chain by $n$ positions, and $\op{SHIFTX}(k)=\op{SHIFT}(k,k)$. In \Bm{} the chains scale by $2^m$ and $2^n$ (left, modulo $2^N$; right, logical). In \Dm{} a left shift that loses no set bit gives $V'=3^mX_3-3^nY_3$, so $\op{SHIFTX}(k)$ gives $3^kV$. A right $\op{SHIFTX}(k)$ gives $V/3^k$ rounded to the nearest integer: the dropped digits sum to at most $(3^k-1)/2$ in magnitude, less than half of the odd number $3^k$, so no tie occurs. For $m\ne n$ the two components of the difference move by different amounts; this is a per-chain operation, not a scaling of $V$.
+
+%=====================================================================
+% III.3 ZIB 与 UNZIB 布局
+%=====================================================================
+\subsection{ZIB and UNZIB layouts}\label{sec:zib}
+A word may also be held interleaved as $Z=\mathrm{ZIB}(X,Y)$, with $Z[2i]=x_i$ and $Z[2i{+}1]=y_i$; $\mathrm{UNZIB}$ is its inverse. Both are wire permutations of $2N$ bits: they add no gate and keep every BID, including \texttt{11}. On a $Z$ word a binary shift by $2k$ bits is $\op{SHIFT}(k,k)$, whereas a one-bit shift gives $(X,Y)\mapsto((Y\ll1)\bmod2^N,\,X)$, which trades the two chains and is not $\op{SHIFT}(1,1)$.
+
+A binary word enters as one chain or two. A ternary digit $+1,0,-1$ is stored as $(1,0),(0,0),(0,1)$; \texttt{11} is a second representation of zero, not a fourth digit, so raw $Z$ words must not be compared bit by bit as values. Nine digits cover $-9841,\dots,+9841$. The BID container and relation unit are intended for a core's register file and local operand storage. Binary external memory and interconnects may hold the $Z$ word; ZIB and UNZIB are layout permutations, not radix conversions. A physically ternary memory would need a separate BID-to-trit interface, outside this paper.
+
+%=====================================================================
+% IV 可重构关系单元
+%=====================================================================
+\section{Reconfigurable Relation Unit}\label{sec:c9}
+There are $3^9=19\,683$ functions $f:\D\times\D\to\D$. The unit builds each of them from Boolean functions of the BID bits and a one-hot selector, in three levels (Fig.~\ref{fig:c9}).
+
+%=====================================================================
+% 图 2：关系单元的三个层级
+%=====================================================================
+\begin{figure}[b]
+	\centering
+	\resizebox{\columnwidth}{!}{%
+		\begin{tikzpicture}[>=Stealth,font=\scriptsize,
+			box/.style={draw,rounded corners=2pt,inner sep=3pt,align=center,minimum height=1.0cm,text width=2.35cm}]
+			\node[box] (x) at (0,0) {\textbf{XY3}\\input: BID\\id: 3 bits $(4,2,1)$\\output: 1 bit};
+			\node[box] (g) at (3.15,0) {\textbf{G3}\\two XY3 on one input\\digit-wise $x_k-y_k$\\G3ID: one \code{trya}};
+			\node[box] (c) at (6.3,0) {\textbf{C9}\\3 G3 branches\\$A$ selects T/O/I\\T9ID: one \code{triad}};
+			\draw[->] (x) -- node[above]{two} (g);
+			\draw[->] (g) -- node[above]{three} (c);
+			\node[align=center] at (0,-1.0) {$2^3=8$ functions\\binary};
+			\node[align=center] at (3.15,-1.0) {$3^3=27$ functions\\balanced ternary};
+			\node[align=center] at (6.3,-1.0) {$3^9=19\,683$ functions\\18 bits};
+	\end{tikzpicture}}
+	\caption{The three levels of the relation unit.}
+	\label{fig:c9}
+\end{figure}
+
+%=====================================================================
+% IV.1 XY3、G3 与 C9
+%=====================================================================
+\subsection{XY3, G3 and C9}
+\textbf{XY3} takes a BID and a 3-bit id and returns one Boolean, so there are $2^3=8$ functions. The id bits, weighted $4,2,1$, are the outputs on the states T, O, I. With zero stored as \texttt{00} (scheme~1) the domain is $(\mathrm T,\mathrm O,\mathrm I)=(\texttt{10},\texttt{00},\texttt{01})$, ids $0,\dots,7$ are $0$, $x$, $\neg(x\vee y)$, $\neg y$, $y$, $x\vee y$, $\neg x$, $1$, and a raw \texttt{11} is first normalized to \texttt{00}.
+
+\textbf{G3} applies two XY3 functions, ids $\mathrm{xid}$ and $\mathrm{yid}$, to the same input and subtracts the Booleans, $d=b_x-b_y\in\D$. This gives a unary function $F$ on $\D$. The 64 ordered id pairs map onto all $3^3=27$ such functions (fibres in Sect.~\ref{sec:glyph}). Its index is
+\begin{equation}
+	\mathrm{G3ID}=9F(\mathrm T)+3F(\mathrm O)+F(\mathrm I)=\sum_{k=0}^2(x_k-y_k)3^k,
+\end{equation}
+where $x_k,y_k$ are the bits of the two ids, read as coefficients and not as binary integers: $(111,000)$ gives $+13$.
+
+\textbf{C9} selects one of three G3 branches by the first operand $A$ and applies it to the second:
+\begin{equation}
+	\mathrm{C9}(\mathrm{T9ID},A,B)=\mathrm{G3}_{S(A)}(B),\ \ \mathrm{T9ID}=[\mathrm G_T,\mathrm G_O,\mathrm G_I],
+\end{equation}
+with one-hot selectors $(S_T,S_O,S_I)=(y,\neg(x\vee y),x)$ on the normalized $A$. A T9ID is nine \code{0t} digits, each stored as one BID, hence one \code{triad}. The 19\,683 words give 19\,683 distinct functions, and after normalization C9 equals the intended function of $(d(A),d(B))$ on all 16 raw operand pairs for every word. Normalization must come first, because a raw \texttt{11} fires the T and I selectors together. C9 is a uniform, complete configuration of the two-operand function space; its cost relative to a direct look-up table is not measured.
+
+An alternative polarity scheme stores zero as \texttt{11}, matching the lit ports of the optical front end (Sect.~\ref{sec:optics}); it normalizes \texttt{00} to \texttt{11} and has its own selectors. It is an alternative relation-unit encoding; the arithmetic datapath uses scheme~1.
+
+%=====================================================================
+% IV.2 Hexa象数图符号编码
+%=====================================================================
+%=====================================================================
+% 表 IV：四种框架下的 Hexa 象数图编码表
+%=====================================================================
+\begin{table}[b]
+	\centering\scriptsize\setlength{\tabcolsep}{3pt}
+	\caption{Hexa glyph codes in four frames: Goa, KodE, Braille and KodZ. Codes $0$--$7$ are the $X$ chain alone, $8,16,\dots,56$ the $Y$ chain alone, $63$ all six bits.}
+	\label{tab:glyph}
+	\begin{tabular}{|c|c|c|c|c|c|c|c|c|} 
+		\hline
+		Code&0 & 1 & 2 &  3 & 4 & 5 & 6 & 7 \\ 
+		\hline
+		Goa&\Goa{0x00} & \Goa{0x01} & \Goa{0x02} &  \Goa{0x03} & \Goa{0x04} & \Goa{0x05} & \Goa{0x06} & \Goa{0x07} \\ 
+		\hline
+		KodE&\HE{0x80}  & \HE{0x81} & \HE{0x82} &  \HE{0x83} & \HE{0x84} & \HE{0x85} & \HE{0x86} & \HE{0x87} \\ 
+		\hline
+		Braille&\Blind{0x00} & \Blind{0x01} & \Blind{0x02} &  \Blind{0x03} & \Blind{0x04} & \Blind{0x05} & \Blind{0x06} & \Blind{0x07} \\ 
+		\hline
+		KodZ&\RO{0xc0} & \RO{0xc1} &  \RO{0xc2} & \RO{0xc3} & \RO{0xc4} & \RO{0xc5}  &  \RO{0xc6} & \RO{0xc7} \\  
+		\hline
+		Code&63 & 8 & 16 &  24 & 32 & 40 & 48 & 56 \\ 
+		\hline
+		Goa&\Goa{0x3f} & \Goa{0x08} & \Goa{0x10} &  \Goa{0x18} & \Goa{0x20} & \Goa{0x28} & \Goa{0x30} & \Goa{0x38} \\ 
+		\hline
+		KodE&\HE{0xbf}  & \HE{0x88} & \HE{0x90} &  \HE{0x98} & \HE{0xa0} & \HE{0xa8} & \HE{0xb0} & \HE{0xb8} \\ 
+		\hline
+		Braille&\Blind{0x3f} & \Blind{0x08} & \Blind{0x10} &  \Blind{0x18} & \Blind{0x20} & \Blind{0x28} & \Blind{0x30} & \Blind{0x38} \\ 
+		\hline
+		KodZ&\RO{0xff} & \RO{0xc8} &  \RO{0xd0} & \RO{0xd8} & \RO{0xe0} & \RO{0xe8}  &  \RO{0xf0} & \RO{0xf8} \\  
+		\hline
+	\end{tabular}  %\\\caption{Hexa symbol  16 base codes: Goa/KodE/Blind/KodZ}
+\end{table}
+
+\subsection{Hexa glyph codes}\label{sec:glyph}
+A \emph{Hexa glyph} draws the six bits of three BIDs as six segments. Its $X$ chain is the 3-bit id of the first XY3 function and its $Y$ chain that of the second. Segment $k$ of a chain is bit $k$ of the id, that is, the output on the state I, O or T for $k=0,1,2$, and a set bit lights the segment. One chain is therefore an XY3 code, with $2^3=8$ values, and the pair is a G3 code, with $2^6=64$ values: a raw \code{qode[3]}, which under $\Zc=1$ reads as the three-trit G3ID, a \code{chai[3]} in $-13,\dots,+13$.
+
+Table~\ref{tab:glyph} shows the same codes in four frames. Goa stacks six lines, solid for 1 and broken for 0, the $X$ chain below the $Y$ chain; Braille is a six-dot cell with the $X$ chain in the left column and the $Y$ chain in the right. KodE has a field frame: the $X$ chain is the three horizontal bars (bottom, middle, top) and the $Y$ chain the three vertical bars (right, middle, left). KodZ has a diagonal frame: the $X$ chain is top bar, diagonal ``/'', bottom bar, which forms a Z, and the $Y$ chain is left bar, diagonal ``\textbackslash'', right bar, which forms an N. KodE and KodZ add the frame prefixes \code{0x80} and \code{0xC0} to the 6-bit code.
+
+Coupling folds the 64 glyphs onto 27 values. A zero output is $(0,0)$ or $(1,1)$ and a non-zero output has one pair, so a value with $z$ zero outputs has $2^z$ glyphs: 1, 2, 4 and 8 glyphs for 8, 12, 6 and 1 values, and $(1+1+2)^3=64$. The 27 glyphs without a $(1,1)$ digit, $\mathrm{xid}\wedge\mathrm{yid}=0$, are the \code{trya} values; the other 37 are folded onto them. A glyph keeps all 64 states and the coupled value is a view of it, as the difference $d$ is a view of one BID. A \code{trya} is a container and a Hexa glyph a symbol of its raw bits.
+
+
+%=====================================================================
+% IV.3 Chai差异比合算子
+%=====================================================================
+\subsection{The Chai operators}\label{sec:chaiops}
+The operators~\cite{caiChai} are $\SYN(a,b)=\sgn(a+b)$, $\DIF(a,b)=\sgn(a-b)$, $\OR=\sgn((a+b)^2)$, $\XOR=\sgn((a-b)^2)$, $\AND=\sgn(4ab)$, $\NOT(b)=\DIF(1,b)$ and $\ANT(b)=-b$. Each can be configured on C9 by its word or built from fixed gates. In the chain-pair form an operator is two Boolean functions $(f_x,f_y)$ of the operand bits that form the result BID (Table~\ref{tab:fxfy}).
+
+%=====================================================================
+% 表 V：七个 Chai 差异比合算子：
+%=====================================================================
+\begin{table}[t]
+	\centering\scriptsize\setlength{\tabcolsep}{4pt}
+	\caption{The seven Chai operators: chain-pair forms on combined operands (juxtaposition is AND, a bar is NOT) and C9 configuration words. $A=(A_x,A_y),B=(B_x,B_y)$. For the unary \NOT{} and \ANT{} the word is the G3ID; the T9ID repeats it three times.}
+	\label{tab:fxfy}
+	\begin{tabular}{@{}llll@{}}\toprule
+		operator & $f_x$ & $f_y$ & T9ID (\code{0t})\\\midrule
+		$\SYN$ & $A_x\bar B_y\vee\bar A_yB_x$ & $\bar A_xB_y\vee A_y\bar B_x$ & \code{220\_201\_011}\\
+		$\DIF$ & $A_x\bar B_x\vee\bar A_yB_y$ & $\bar A_xB_x\vee A_y\bar B_y$ & \code{022\_102\_110}\\
+		$\OR$ & $(A_x\oplus B_y)\vee(A_y\oplus B_x)$ & $0$ & \code{110\_101\_011}\\
+		$\XOR$ & $(A_x\oplus B_x)\vee(A_y\oplus B_y)$ & $0$ & \code{011\_101\_110}\\
+		$\AND$ & $A_xB_x\vee A_yB_y$ & $A_xB_y\vee A_yB_x$ & \code{102\_000\_201}\\
+		$\NOT(B)$ & $\bar B_x$ & $0$ & \code{110}\\
+		$\ANT(B)$ & $B_y$ & $B_x$ & \code{102}\\\bottomrule
+	\end{tabular}
+\end{table}
+
+%=====================================================================
+% V 三进制加法
+%=====================================================================
+\section{Ternary Addition}\label{sec:add}
+%=====================================================================
+% V.1 SUM/CRY 加法器
+%=====================================================================
+\subsection{The SUM/CRY adder}
+$\SYN$ is not addition, since $\SYN(+1,+1)=+1$. The digit sum and carry, with $a+b=\SUM(a,b)+3\,\CRY(a,b)$, are
+\begin{align}
+	\SUM&=\AND(\SYN(a,b),\DIF(\XOR(a,b),\AND(a,b))),\nonumber\\
+	\CRY&=\SYN(b,\DIF(a,\SYN(a,b))),
+\end{align}
+with configuration words $\mathrm{T9ID}(\SUM)=\code{0t120\_201\_012}$ and $\mathrm{T9ID}(\CRY)=\code{0t200\_000\_001}$.  \\A digit computes $s_1=\SUM(a,b)$, $c_1=\CRY(a,b)$, $s=\SUM(s_1,c_{\mathrm{in}})$, $c_2=\CRY(s_1,c_{\mathrm{in}})$ and $c_{\mathrm{out}}=\SYN(c_1,c_2)$; the partial carries never have equal sign, so $\SYN(c_1,c_2)=c_1+c_2$. At word level, $\mathrm{ADD}=\SUM+\op{SHIFTX}(\CRY,1)$ is a carry-save pair that is iterated to one word.
+
+%=====================================================================
+% 图 3：比合双二进制加法器
+%=====================================================================
+\begin{figure*}[!t]
+	\centering
+	\resizebox{0.93\textwidth}{!}{%
+		\begin{tikzpicture}[>=Stealth,font=\footnotesize,
+			box/.style={draw,rounded corners=1.5pt,inner sep=4pt,align=center}]
+			\node (in1) at (-0.4,0.95) {$A_x,B_x,C_x$}; \node (in2) at (-0.4,-0.95) {$A_y,B_y,C_y$};
+			\node[box,minimum width=2.6cm,minimum height=0.8cm] (p) at (2.5,0.95) {binary full adder\\$(G_x,S_x)=A_x{+}B_x{+}C_x$};
+			\node[box,minimum width=2.6cm,minimum height=0.8cm] (n) at (2.5,-0.95) {binary full adder\\$(G_y,S_y)=A_y{+}B_y{+}C_y$};
+			\node[box,minimum width=3.2cm,minimum height=2.4cm] (c) at (6.3,0) {\textbf{combine}\\on $(G_x,G_y)$, $(S_x,S_y)$\\[2pt]$h'=(h\wedge l)\oplus h$\\$l'=(h\wedge l)\oplus l$\\[2pt]$(1,1)\to(0,0)$};
+			\node[box,minimum width=5.6cm,minimum height=2.4cm,align=left] (t) at (11.2,0) {\textbf{translate} if exactly one carry is set\\[3pt]
+				$G_x{=}1$:\ \ $(G_x{\oplus}S_y,\ G_x{\wedge}S_y,\ G_y,\ G_x{\oplus}S_x{\oplus}S_y)$\\[2pt]
+				$G_y{=}1$:\ \ $(G_x,\ G_y{\oplus}S_y{\oplus}S_x,\ G_y{\oplus}S_x,\ G_y{\wedge}S_x)$\\[2pt]
+				order: $(G_x,S_x,G_y,S_y)$};
+			\node[box,minimum width=1.5cm,minimum height=2.4cm] (m) at (15.0,0) {mux\\[2pt]$\Zc$};
+			\node[align=left] (o) at (17.3,0) {digit\\$G_x,S_x,G_y,S_y$\\[2pt]carry $G$\\to digit $i{+}1$};
+			\draw[->] (in1) -- (p); \draw[->] (in2) -- (n);
+			\draw[->] (p.east) -- (p.east -| c.west); \draw[->] (n.east) -- (n.east -| c.west);
+			\draw[->] (c) -- (t); \draw[->] (t) -- (m); \draw[->] (m) -- (o);
+			\draw[->,dashed] (p.north) -- ++(0,0.5) -| node[pos=0.25,above]{$\Zc{=}0$: bypass, two binary adders} (m.north);
+			\draw[->,dashed] (n.south) -- ++(0,-0.5) -| (m.south);
+	\end{tikzpicture}}
+	\caption{One digit of the dual adder. With $\Zc=1$ the combine and translate stages produce the digit that is written back; with $\Zc=0$ the raw binary results pass unchanged.}
+	\label{fig:adder}
+\end{figure*}
+
+%=====================================================================
+% V.2 双加法器流程
+%=====================================================================
+\subsection{The dual-adder flow}
+The second adder uses binary full adders (Fig.~\ref{fig:adder}). At digit $i$ let $A$ and $B$ be the operand BIDs, raw states allowed, and $C$ the incoming carry BID. Two full adders give $(G_x,S_x)=A_x+B_x+C_x$ and $(G_y,S_y)=A_y+B_y+C_y$ (carry, sum). \emph{Combine} cancels a pair set on both chains, on the carries $(G_x,G_y)$ and on the sums $(S_x,S_y)$. If exactly one carry bit then remains, \emph{translate} turns the binary result into a ternary digit and carry; if none remains, the pair passes unchanged. On all 64 inputs
+\begin{equation}
+	(A_x{-}A_y)+(B_x{-}B_y)+(C_x{-}C_y)=(S_x{-}S_y)+3(G_x{-}G_y).
+	\label{eq:digit}
+\end{equation}
+\begin{proposition}
+For every width $N$ and all raw operands, a ripple of these digits with zero initial carry satisfies $V(A)+V(B)=V(S)+3^N(G_x-G_y)_{N-1}$.
+\end{proposition}
+\begin{proof}
+Multiply \eqref{eq:digit} at digit $i$ by $3^i$ and sum over $i<N$. The carry BID $G$ of digit $i$ is the carry input of digit $i{+}1$, so all intermediate carries cancel.
+\end{proof}
+Since \eqref{eq:digit} holds for raw inputs, the carry needs no further normalization. The result combine is required: without it \eqref{eq:digit} fails on 6 of the 64 inputs, and combining the operands first instead restores \eqref{eq:digit} but leaves a raw \texttt{11} in 12 outputs. Exchanging the chains of $B$ subtracts, since $-(x-y)=y-x$, so one adder adds and subtracts without a complement, and the leading non-zero digit of $A-B$ compares two words. With $\Zc=0$ the netlist is two independent binary adders.
+
+Table~\ref{tab:example} traces a three-digit addition with raw \texttt{11} operands: $A$ has digits $(\mathrm I,\mathrm R,\mathrm R)$ and $B$ has $(\mathrm I,\mathrm I,\mathrm O)$, least significant first, so $V(A)=1$ and $V(B)=4$. The sum digits $(\mathrm T,\mathrm T,\mathrm I)$ give $-1-3+9=5$ with final carry O.
+
+%=====================================================================
+% 表 VI： 双加法器追踪表
+%=====================================================================
+\begin{table}[t]
+	\centering\scriptsize\setlength{\tabcolsep}{5pt}
+	\caption{Dual-adder trace of $1+4$ (names of Table~\ref{tab:bid}; bit groups are $G_xS_x,\,G_yS_y$).}
+	\label{tab:example}
+	\begin{tabular}{cccccccc}\toprule
+		$i$ & $A$ & $B$ & $C$ & adders & combine & sum $S$ & carry $G$\\\midrule
+		0 & I & I & O & \code{10,00} & \code{10,00} & T & I\\
+		1 & R & I & I & \code{11,01} & \code{10,00} & T & I\\
+		2 & R & O & I & \code{10,01} & \code{10,01} & I & O\\\bottomrule
+	\end{tabular}
+\end{table}
+
+%=====================================================================
+% VI 光学干涉前端
+%=====================================================================
+\section{Optical Interference Front End}\label{sec:optics}
+The patent family describes an optical front end for the first level of the relation unit~\cite{caiCN}. The element has two binary light inputs, the chains of a BID, and three outputs T, R, I, lit or dark; the information is which port is lit, not the intensity (Fig.~\ref{fig:optics}). The second table column complements the port pattern (lit and dark exchanged); the four patterns and their four complements are the eight 3-bit patterns. The reverse element is $x=\mathrm I\vee\mathrm R$, $y=\mathrm T\vee\mathrm R$. The 2-to-2 sub-element has the ports $(\mathrm I,\mathrm T)=(x\wedge\neg y,\;y\wedge\neg x)$, which is Combine; the 2-to-1 sub-element has the port $\mathrm R=x\wedge y$.
+
+%=====================================================================
+% 图 4：光学 2 入 3 出元件
+%=====================================================================
+\begin{figure}[b]
+	\centering\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	
+	\raisebox{-0.5\height}{%
+		\begin{tikzpicture}[font=\scriptsize,scale=0.4,rotate=90,>=Stealth,
+			port/.style={circle,fill=black,inner sep=1.1pt},
+			len/.style={fill=white,inner sep=0.5pt,font=\scriptsize}]
+			\coordinate (Bx) at (0,0); \coordinate (By) at (0,3);
+			\coordinate (T) at (4,3); \coordinate (I) at (4,0); \coordinate (Rr) at (4.5,1.5);
+			\draw[gray!55,thin] (2,1.5) circle (2.5);
+			\draw[->,thick] (By) -- (T) node[midway,right,len]{$4u$};
+			\draw[->,thick] (Bx) -- (I) node[midway,left,len]{$4u$};
+			\draw[->,thick] (By) -- (Rr);
+			\draw[->,thick] (Bx) -- (Rr);
+			\draw[->,dashed] (Bx) -- (T) node[pos=0.2,len]{$5u$};
+			\draw[->,dashed] (By) -- (I) node[pos=0.2,len]{$5u$};
+			\draw[dotted] (Bx) -- (By) node[midway,below,len]{$3u$};
+			\foreach \p in {Bx,By,T,I,Rr} { \node[port] at (\p) {}; }
+			\node[below=2pt] at (Bx) {$x$}; \node[below=2pt] at (By) {$y$};
+			\node[above=2pt] at (T) {T}; \node[above=2pt] at (I) {I}; \node[above=2pt] at (Rr) {R};
+		\end{tikzpicture}}  \hspace{5pt}%\\[2pt]
+	\raisebox{-0.5\height}{%
+		\begin{tabular}{|c|c|c|}
+			\hline
+			\rule{0pt}{2.6ex}\texttt{[yx]} & $[\mathrm{TRI}]$ & $[\mathrm{\bar{T}\bar{R}\bar{I}}]$\\ \hline
+			\texttt{00} & \texttt{000}& \texttt{111}\\ \hline
+			\texttt{01} & \texttt{001}& \texttt{110}\\ \hline
+			\texttt{10} & \texttt{100}& \texttt{011}\\ \hline
+			\texttt{11} & \texttt{010}& \texttt{101}\\ \hline
+	\end{tabular}}\hspace{5pt}%
+	\raisebox{-0.5\height} {
+	\begin{tikzpicture}[font=\scriptsize,scale=0.4,>=Stealth,
+		port/.style={circle,fill=black,inner sep=1.1pt},
+		hport/.style={circle,draw=black,fill=white,inner sep=1.1pt}]
+		% centre at the origin; element 1 as in (a), element 2 turned by a further 90 degrees
+		\draw[gray!55,thin] (0,0) circle (2.5);
+		\coordinate (x1) at (1.5,-2); \coordinate (y1) at (-1.5,-2); \coordinate (I1) at (1.5,2); \coordinate (T1) at (-1.5,2); \coordinate (R1) at (0,2.5);
+		\coordinate (x2) at (2,1.5); \coordinate (y2) at (2,-1.5); \coordinate (I2) at (-2,1.5); \coordinate (T2) at (-2,-1.5); \coordinate (R2) at (-2.5,0);
+		\foreach \a/\b in {x1/I1,x1/T1,x1/R1,y1/T1,y1/I1,y1/R1} { \draw[thin] (\a) -- (\b); }
+		\foreach \a/\b in {x2/I2,x2/T2,x2/R2,y2/T2,y2/I2,y2/R2} { \draw[thin,gray,densely dashed] (\a) -- (\b); }
+		\foreach \p in {x1,y1,I1,T1,R1} { \node[port] at (\p) {}; }
+		\foreach \p in {x2,y2,I2,T2,R2} { \node[hport] at (\p) {}; }
+		\node[below right] at (x1) {$x$}; \node[below left] at (y1) {$y$}; \node[above right] at (I1) {I}; \node[above left] at (T1) {T}; \node[above] at (R1) {R};
+		\node[above right] at (x2) {$x'$}; \node[below right] at (y2) {$y'$}; \node[above left] at (I2) {I$'$}; \node[below left] at (T2) {T$'$}; \node[left] at (R2) {R$'$};
+	\end{tikzpicture} }\\[2pt]
+    (a) One element: port table and candidate geometry.   %\\[4pt]
+	(b) Two orthogonal elements in one plane (the second dashed): ten distinct ports.
+	\caption{Optical 2-to-3 element. In (a) the solid lines are the direct arms and the arms to R ($4.74u$), the dashed lines the cross arms.}
+	\label{fig:optics}
+\end{figure}
+
+Let $u=\lambda_{\mathrm m}/2$, half the wavelength in the medium. The inputs sit at $x=(0,0)$ and $y=(0,3u)$, the ports at $\mathrm I=(4u,0)$, $\mathrm T=(4u,3u)$ and $\mathrm R=(4.5u,1.5u)$, all on one circle of radius $2.5u$. With both inputs on, the path difference at T and at I is $u$, so waves of equal amplitude and phase cancel there and add at R, where the paths are equal~\cite{born1999}. With a single input the cross arm also leads to the opposite port, which must be gated, thresholded or suppressed. A second element rotated by $90^\circ$ about the circle centre uses five further port positions, so two elements share one circular region (Fig.~\ref{fig:optics}b); their paths cross, and independent operation assumes non-interacting crossings. The specification also cascades the elements into an all-optical full adder~\cite{caiCN}; its orthogonal propagation planes are a separate arrangement, and Fig.~\ref{fig:optics}b shows only an in-plane arrangement of two elements.
+
+
+%=====================================================================
+% VII 验证与代价
+%=====================================================================
+\section{Verification and Cost}\label{sec:eval}
+Reference models, RTL, scripts and logs are public at \url{https://github.com/bitritware/tria} in the directory \texttt{ISMVL2027}; \texttt{run\_all.py} reproduces the checks of Table~\ref{tab:checks} and the cost figures. Reference models share no table with the RTL, and random vectors use fixed seeds. The package contains 186 checks; scripts, logs and result files are in the repository, and its supplement (\texttt{supplement/TRIA\_supplement.pdf} in the same directory) gives the full code tables, numeral proofs, operator forms, an adder trace and the list of checks.
+
+\begin{table}[t]
+	\centering\scriptsize\setlength{\tabcolsep}{3pt}
+	\caption{Verification coverage.}
+	\label{tab:checks}
+	\begin{tabular}{@{}p{0.27\columnwidth}p{0.67\columnwidth}@{}}\toprule
+		subject & coverage\\\midrule
+		BID, ZIB/UNZIB & 4 states; all 4\,096 chain pairs ($N{=}6$); 20\,000 random, $N\le64$\\
+		XY3, G3, C9 & all 8, 27 and 19\,683 functions; 314\,928 raw triples; 64 glyphs onto 27 values\\
+		Chai, \SUM/\CRY & operator netlist on all 16 raw pairs; all 59\,049 sums ($N{=}5$); adder netlist on all raw operands, $N{=}3$ and $5$\\
+		dual adder & 64 digit inputs with and without the result combine; worked sum; RTL on all raw operands, $N{=}3,4$; $10^6$ random per mode, $N{=}9$\\
+		comparison & sign of $A-B$ with the final carry digit, all 65\,536 raw pairs, $N{=}4$\\
+		\op{SHIFT} & 200\,704 word and shift cases and 28\,672 right-shift roundings, $N{=}6$\\
+		cost, equivalence & stage cuts of the 9-digit dual adder (SAT to the RTL); ABC counts; SAT equivalence of the optimized dual and \SUM/\CRY{} adders and of the matched alternative\\
+		numerals, geometry & widths $\le6$; port positions of one and of two elements\\\bottomrule
+	\end{tabular}
+\end{table}
+
+Table~\ref{tab:cost} counts the RTL elaborated by Yosys~\cite{yosys} to two-input primitives and multiplexers, without logic optimization, and splits the 9-digit dual adder by stage. Each full-adder carry is written as a three-term majority, hence 116 gates for the two adder chains.
+
+%=====================================================================
+% 表 VII：验证覆盖范围
+%=====================================================================
+\begin{table}[b]
+	\centering\scriptsize\setlength{\tabcolsep}{5pt}
+	\caption{Structural cost of 9-digit adders (levels: longest path).}
+	\label{tab:cost}
+	\begin{tabular}{@{}lccc@{}}\toprule
+		dual adder, by stage & gates & levels added & levels\\\midrule
+		two binary adder chains & 116 & 25 & 25\\
+		$+$ combine & 36 & 9 & 34\\
+		$+$ translate & 135 & 28 & 62\\
+		$+$ \Zc{} selection & 36 & 9 & 71\\\midrule
+		dual adder, total & 323 & & 71\\
+		\SUM/\CRY{} ripple adder & 593 & & 77\\
+		binary ripple, 15 bits (same range) & 72 & & 29\\
+		two binary ripple, 9 bits (same storage) & 84 & & 17\\\bottomrule
+	\end{tabular}
+\end{table}
+
+Unoptimized, the dual adder has 4.5 times the gates and 2.4 times the depth of the 15-bit adder. A second flow, technology-independent mapping by ABC~\cite{abc} with \texttt{abc -g simple}, gives for the dual adder 404 gates plus 42 inverters and 56 levels, for the \SUM/\CRY{} adder 332 plus 37 and 29, and for the 9- and 15-bit binary adders 42 and 72 gates at 17 and 29 levels; the optimized dual and \SUM/\CRY{} netlists are SAT-equivalent to their RTL. A matched alternative with the ports and the \Zc{} selection of the dual adder, built from the \SUM/\CRY{} adder and two 9-bit binary adders, takes 697 gates at 78 levels as written and 489 gates plus 37 inverters at 31 levels after ABC, and is SAT-equivalent to the dual adder in both modes. These are generic logic counts, not mapped area, delay or power, and the counts of the two flows are not cell-area measurements.
+
+%=====================================================================
+% VIII 设计权衡与实现边界
+%=====================================================================
+\section{Design Trade-offs and Implementation Boundaries}\label{sec:disc}
+\begin{table}[t]
+	\centering\scriptsize\setlength{\tabcolsep}{3pt}
+	\caption{Design factors of TRIA relative to a binary implementation.}
+	\label{tab:trade}
+	\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\columnwidth}>{\raggedright\arraybackslash}p{0.32\columnwidth}>{\raggedright\arraybackslash}p{0.23\columnwidth}>{\raggedright\arraybackslash}p{0.20\columnwidth}@{}}\toprule
+		factor & cost or property & handling & status\\\midrule
+		storage & 2 physical bits per BID digit; the bound for three states is $\log_23\approx1.585$ bits & two chains or one $Z$ word & defined\\
+		fourth state & \texttt{11} and \texttt{00} both read as zero & Combine or scheme normalization & checked exhaustively\\
+		addition & combine and translate lie on the carry path & two binary adder chains reused & RTL checked; structural cost\\
+		mode switch & live bits are re-read; \Dm{} write-back drops \texttt{11} & \Zc{} in the core context & semantics defined; time not measured\\
+		relation set-up & one 18-bit T9ID selects any of 19\,683 functions & XY3, G3, C9 & uniform encoding; no area gain shown\\
+		optical front end & port logic and geometry; crossing paths & candidate front end & no field simulation or device\\\bottomrule
+	\end{tabular}
+\end{table}
+Table~\ref{tab:trade} collects the factors. The adder's merit is structural: one datapath serves both modes. Behind the same \Zc{} selection, the \SUM/\CRY{} adder with two 9-bit binary adders takes 489 gates and 37 inverters at 31 levels after ABC, against 404 and 42 at 56 levels for the dual adder: the shared datapath needs fewer generic gates and about 1.8 times the depth. This is a trade-off between one shared datapath and a separate ternary datapath with binary support, not a measured area, power or performance advantage.
+
+Read lane-wise, which is distinct from the positional reading $\sum d_i3^i$ of a \Dm{} word, a word of $N$ BIDs holds $N$ independent lanes: with two bit vectors on the chains, \Dm{} reads $d_j=\DIF(x_j,y_j)$ in every lane, and a C9 unit per lane applies a shared or a per-lane word.
+
+The reported gate counts apply only to this binary implementation. A native ternary implementation would realize arithmetic, normalization and carry handling differently; its cost cannot be obtained by removing the corresponding binary gates, and a comparison needs a specified ternary device model and a common method. Mapped area, delay and power, register-file and cache design, application workloads and comparisons with published ternary adders or look-up tables remain open.
+
+%=====================================================================
+% IX 相关工作
+%=====================================================================
+\section{Related Work}
+Ternary computers and circuits~\cite{brusentsov2011,lin2011} choose ternary devices; multiple-valued switching theory~\cite{hurst1984,miller2008} and balanced ternary~\cite{knuth1997} are the closest background. A pair of bits with value $x-y$ is also a dual-rail form of a signed digit~\cite{avizienis1961}; TRIA keeps it as a four-state stored container and makes the weight $3^i$ a mode of the datapath. In optics, the ternary optical computer uses signed-digit adders~\cite{jin2010}, optical Boolean gates are reviewed in~\cite{anagha2022}, interference logic exists with spin waves~\cite{khitun2010}, and a ternary controlled-SWAP gate on Laguerre--Gaussian modes has been reported~\cite{litwin2024}.
+
+%=====================================================================
+% X 结论
+%=====================================================================
+\section{Conclusion}
+Two binary chains and one mode flag carry binary and balanced-ternary words: the same stored bits weigh $2^i$ or $3^i$. Boolean functions of the bit pairs compose into all 19\,683 two-operand ternary functions, and two binary adders followed by combine and translate stages add balanced-ternary words of any width. The price is two bits per ternary digit and an adder larger than a binary one. Next steps are an optimized adder cell, the cost of a mode change, a register-file implementation and field simulation of the optics.
+
+%=====================================================================
+% 致谢
+%=====================================================================
+\section*{Acknowledgment}
+The author thanks Megan, a colleague, for assistance with English translation and reference verification. Generative AI tools (ChatGPT, Claude, and Gemini) were used for language editing, drafting revised passages, proof discussion, and the development and review of the verification scripts and RTL models. The author takes full responsibility for the final content.
+
+%=====================================================================
+% 参考文献
+%=====================================================================
+\begin{thebibliography}{18}
+\bibitem{intelsdm}
+Intel Corporation, \emph{Intel 64 and IA-32 Architectures Software Developer's Manual}, Vol.~1, Sect.~3.4.3 (EFLAGS); Vol.~2 (CMP, Jcc, PCMPGT).
+\bibitem{powerisa}
+OpenPOWER Foundation, \emph{Power ISA}, Version~3.0B, Mar.\ 2017.
+\bibitem{caiChai}
+G.~Cai, ``Chai: A signed three-valued algebra from parameterized {Boolean} negation,'' Zenodo, Dec. 2026, doi: 10.5281/zenodo.25173446.
+\bibitem{knuth1997}
+D.~E. Knuth, \emph{The Art of Computer Programming, Vol.~2: Seminumerical Algorithms}, 3rd~ed.\ Reading, MA: Addison-Wesley, 1997.
+\bibitem{brusentsov2011}
+N.~P. Brusentsov and J.~Ramil Alvarez, ``Ternary computers: The {Setun} and the {Setun}~70,'' in \emph{Perspectives on Soviet and Russian Computing}, ser.\ IFIP AICT, vol.~357.\ Berlin, Heidelberg: Springer, 2011, pp.~74--80, doi: \url{10.1007/978-3-642-22816-2_10}.
+\bibitem{lin2011}
+S.~Lin, Y.-B. Kim, and F.~Lombardi, ``{CNTFET}-based design of ternary logic gates and arithmetic circuits,'' \emph{IEEE Trans.\ Nanotechnol.}, vol.~10, no.~2, pp.~217--225, 2011.
+\bibitem{caiPCT}
+G.~Cai, ``Computer system capable of performing hybrid operation of ternary operation and binary operation,'' International application PCT/CN2014/092045, filed Nov.~24, 2014, published as WO~2016/082081~A1, Jun.~2, 2016.
+\bibitem{caiCN}
+G.~Cai, ``Ternary calculation method and system based on the principle of dual-chain differential coupling,'' Chinese patent appl.\ CN~202610267326.3 (divisional of CN~201480074503.1), published as CN~122173050~A, Jun.~9, 2026; Hong Kong appl.\ 42026129007.6, publication 40139946~A, Nov.~13, 2026.
+\bibitem{born1999}
+M.~Born and E.~Wolf, \emph{Principles of Optics}, 7th (expanded)~ed.\ Cambridge, U.K.: Cambridge University Press, 1999.
+\bibitem{yosys}
+C.~Wolf and J.~Glaser, ``Yosys---a free {Verilog} synthesis suite,'' in \emph{Proc.\ Austrochip Workshop on Microelectronics}, 2013, pp.~47--52.
+\bibitem{abc}
+R.~Brayton and A.~Mishchenko, ``{ABC}: An academic industrial-strength verification tool,'' in \emph{Proc.\ Int.\ Conf.\ Computer Aided Verification (CAV)}, 2010, pp.~24--40.
+\bibitem{hurst1984}
+S.~L. Hurst, ``Multiple-valued logic---its status and its future,'' \emph{IEEE Trans.\ Comput.}, vol.~C-33, no.~12, pp.~1160--1179, 1984.
+\bibitem{miller2008}
+D.~M. Miller and M.~A. Thornton, \emph{Multiple Valued Logic: Concepts and Representations}.\ Morgan \& Claypool, 2008.
+\bibitem{avizienis1961}
+A.~Avizienis, ``Signed-digit number representations for fast parallel arithmetic,'' \emph{IRE Trans.\ Electron.\ Comput.}, vol.~EC-10, no.~3, pp.~389--400, 1961.
+\bibitem{jin2010}
+Y.~Jin, Y.~Shen, J.~Peng, S.~Xu, G.~Ding, D.~Yue, and H.~You, ``Principles and construction of {MSD} adder in ternary optical computer,'' \emph{Sci.\ China Inf.\ Sci.}, vol.~53, no.~11, pp.~2159--2168, 2010.
+\bibitem{anagha2022}
+E.~G. Anagha and R.~K. Jeyachitra, ``Review on all-optical logic gates: Design techniques and classifications,'' \emph{Opt.\ Eng.}, vol.~61, no.~6, p.~060902, 2022.
+\bibitem{khitun2010}
+A.~Khitun, M.~Bao, and K.~L. Wang, ``Magnonic logic circuits,'' \emph{J.\ Phys.\ D: Appl.\ Phys.}, vol.~43, no.~26, p.~264005, 2010.
+\bibitem{litwin2024}
+P.~Litwin, J.~Wro{\'n}ski, K.~Markowski, D.~Lopez-Mago, J.~Masajada, and M.~Szatkowski, ``Ternary logic in the optical controlled-{SWAP} gate based on {Laguerre-Gaussian} modes of light,'' \emph{Opt.\ Express}, vol.~32, no.~9, pp.~15258--15268, 2024.
+\end{thebibliography}
+\end{document}
