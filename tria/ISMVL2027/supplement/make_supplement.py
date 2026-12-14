@@ -98,6 +98,36 @@ for c in range(64):
 S6 = "\n".join(" & ".join(S6[b][r] for b in range(4)) + "\\\\" for r in range(16))
 assert sum(1 for c in range(64) if (c % 8) & (c // 8) == 0) == 27
 
+
+# ------------------------------------------------------------------ XY3 basis functions and HE/RO symbol atlases
+XY3_NAMES = ["zero", "X", "NOR", "NOT Y", "Y", "OR", "NOT X", "one"]
+XY3_EXPR = [r"$0$", r"$x$", r"$z=(1-x)(1-y)$", r"$x+z=1-y$",
+            r"$y$", r"$x+y$", r"$z+y=1-x$", r"$x+z+y=1$"]
+XY3 = []
+for ident in range(8):
+    cx, cz, cy = ident & 1, (ident >> 1) & 1, (ident >> 2) & 1
+    fn = lambda x, y: cx*x + cz*(1-x)*(1-y) + cy*y
+    vals = (fn(0, 1), fn(0, 0), fn(1, 0))  # T, O, I
+    assert vals == (bit(ident, 2), bit(ident, 1), bit(ident, 0))
+    assert all(fn(x, y) in (0, 1) for x, y in ((0, 1), (0, 0), (1, 0)))
+    XY3.append("%d & $(%d,%d,%d)$ & %s & $(%d,%d,%d)$ & %s\\\\" %
+               (ident, cx, cz, cy, XY3_EXPR[ident], vals[0], vals[1], vals[2], XY3_NAMES[ident]))
+XY3 = "\n".join(XY3)
+
+def he_ro_atlas(prefix, macro):
+    rows = []
+    for r in range(8):
+        cells = []
+        for c in range(8):
+            byte = prefix + 8*r + c
+            cells.append(r"\begin{tabular}{c}\texttt{0x%02X}\\[-2pt]\\%s{0x%02X}\end{tabular}" %
+                         (byte, macro, byte))
+        rows.append(" & ".join(cells) + r"\\")
+    return "\n".join(rows)
+
+HE_ATLAS = he_ro_atlas(0x80, "HE")
+RO_ATLAS = he_ro_atlas(0xC0, "RO")
+
 # ------------------------------------------------------------------ S7 operators: truth tables, T9ID words, minimal sums of products
 OPS2 = {"SYN": SYN, "DIF": DIF, "OR": OR, "XOR": XOR, "AND": AND, "SUM": SUM, "CRY": CRY}
 PAPER = {"SYN": "220201011", "DIF": "022102110", "OR": "110101011", "XOR": "011101110", "AND": "102000201", "SUM": "120201012", "CRY": "200000001"}
@@ -217,12 +247,13 @@ ENV = esc("; ".join(l[:70] for l in env))
 # ------------------------------------------------------------------ emit
 TEX = r"""\documentclass[10pt,a4paper]{article}
 \usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage{amsmath,amssymb}\usepackage{booktabs,longtable,array}
-\usepackage[margin=2cm]{geometry}\usepackage[hidelinks]{hyperref}\usepackage{url}
+\usepackage[margin=2cm]{geometry}\usepackage[hidelinks]{hyperref}\usepackage{url}\usepackage{tikz}
 \newcommand{\D}{\ensuremath{\mathrm{D}}}\newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\SYN}{\ensuremath{\mathsf{SYN}}}\newcommand{\DIF}{\ensuremath{\mathsf{DIF}}}\newcommand{\OR}{\ensuremath{\mathsf{OR}}}
 \newcommand{\XOR}{\ensuremath{\mathsf{XOR}}}\newcommand{\AND}{\ensuremath{\mathsf{AND}}}\newcommand{\NOT}{\ensuremath{\mathsf{NOT}}}
 \newcommand{\ANT}{\ensuremath{\mathsf{ANT}}}\newcommand{\SUM}{\ensuremath{\mathsf{SUM}}}\newcommand{\CRY}{\ensuremath{\mathsf{CRY}}}
 \DeclareMathOperator{\sgn}{sgn}\newcommand{\Zc}{\ensuremath{Z_{\mathrm{ctrl}}}}
+\input{he_ro_macros.tex}
 \title{Supplement to\\ \emph{TRIA: A Mode-Switched Dual-Chain Architecture for Binary and Balanced-Ternary Computing}}
 \author{Guangxian (Daway) Cai\\ Independent Researcher\\ ORCID: 0009-0003-2227-2162}\date{Supplement v1.0 for manuscript tria\_ismvl2027\_v1.0}
 \emergencystretch=4em\sloppy\begin{document}\maketitle
@@ -233,7 +264,7 @@ Conventions as in the paper: BID $=(x,y)$ stored as \texttt{0b[yx]}; $d=x-y$; st
 words are written most significant digit first, except the adder trace of Section 8, which lists digits least significant first.
 
 \section{Package and reproduction}
-The package is the directory \texttt{ISMVL2027} of \url{https://github.com/bitritware/ware/tree/master/tria/ISMVL2027/tree/master/tria/ISMVL2027}. \texttt{rtl/} holds the Verilog
+The package is the directory \texttt{tria/ISMVL2027} in \url{https://github.com/bitritware/ware/tree/master/tria/ISMVL2027}. \texttt{rtl/} holds the Verilog
 (\texttt{adder.v}: binary, SUM/CRY and matched-alternative adders; \texttt{tria\_add.v}: the dual adder; \texttt{tria\_stages.v}: the stage cuts of the cost table),
 \texttt{verify/} the reference models and exhaustive checks (\texttt{v04}--\texttt{v13}, \texttt{netlist\_eval.py} evaluates a synthesized netlist on bit-sliced vectors),
 \texttt{results/} the committed logs, JSON results, \texttt{summary.json} and \texttt{environment.txt}, and \texttt{supplement/} this document and its generator.
@@ -279,6 +310,28 @@ sort like values. \code{0k}: complementing gives $3^N-1-U$, adding 1 gives $3^N-
 %(S4)s
 \bottomrule\end{tabular}\end{table}
 
+\section{XY3 basis functions: complete eight-function table}
+The XY3 identifier is the three-bit output vector on the canonical states
+$T=(x,y)=(0,1)$, $O=(0,0)$, and $I=(1,0)$, with bit weights $(4,2,1)$:
+\[
+ id=4f(T)+2f(O)+f(I).
+\]
+Following the BH3 $\mathrm{Eval\_XY3}$ definition, let
+$z=(1-x)(1-y)$ and
+$f_{id}(x,y)=c_xx+c_zz+c_yy$, where
+$(c_x,c_z,c_y)=(id\mathbin{\&}1,(id\gg1)\mathbin{\&}1,(id\gg2)\mathbin{\&}1)$.
+The table is evaluated on the canonical domain. A raw BID $\texttt{11}$ is first
+mapped to $\texttt{00}$ by Combine in scheme 1; it is not a fourth XY3 input.
+\begin{table}[htbp]\centering\small
+\caption{The eight XY3 basis functions, coefficient vectors, and canonical outputs.}
+\begin{tabular}{cccll}\toprule
+ID & $(c_x,c_z,c_y)$ & function & $(f(T),f(O),f(I))$ & name\\\midrule
+%(XY3)s
+\bottomrule\end{tabular}\end{table}
+The three output bits reproduce the binary ID exactly; this is checked by the XY3
+ID checks (V14a--V14b and V36a). The expressions $x+z=1-y$ and $z+y=1-x$
+are identities on the canonical domain after the stated normalization.
+
 \section{G3 table: the 27 functions}
 A G3 function is $F:\{\mathrm T,\mathrm O,\mathrm I\}\to\D$; $\mathrm{G3ID}=9F(\mathrm T)+3F(\mathrm O)+F(\mathrm I)$ and its \code{0t} word lists $F(\mathrm T)F(\mathrm O)F(\mathrm I)$ with $t(0,1,2)=0,+1,-1$.
 The canonical glyph is the one with $\mathrm{xid}\wedge\mathrm{yid}=0$: bit $k$ of xid is set iff $F=+1$ on the state I, O, T for $k=0,1,2$, bit $k$ of yid iff $F=-1$. Code $=\mathrm{xid}+8\,\mathrm{yid}$.
@@ -294,6 +347,43 @@ Frame prefixes of the paper: KodE \code{0x80}, KodZ \code{0xC0}, added to the 6-
 code&xid&yid&G3ID&can.&code&xid&yid&G3ID&can.&code&xid&yid&G3ID&can.&code&xid&yid&G3ID&can.\\\midrule\endhead
 %(S6)s
 \bottomrule\end{longtable}}
+
+\section{HE and RO frame encodings: complete 64-state atlases}
+A Hexa code $q\in\{0,\ldots,63\}$ stores the two three-bit XY3 identifiers:
+$q=xid+8\,yid$. The HE/KodE byte is $0x80+q$ and the RO/KodZ byte is
+$0xC0+q$. Bits 0--2 are the $X$ chain; bits 3--5 are the $Y$ chain.
+
+\begin{table}[htbp]\centering\small
+\caption{Bit-to-segment map for the two six-bit frames. The segment weights are $2^k$.}
+\begin{tabular}{clll}\toprule
+bit $k$ & chain bit & HE / KodE segment & RO / KodZ segment\\\midrule
+0 & $X_0$ & lower horizontal & upper horizontal\\
+1 & $X_1$ & middle horizontal & diagonal $/$\\
+2 & $X_2$ & upper horizontal & lower horizontal\\
+3 & $Y_0$ & right vertical & left vertical\\
+4 & $Y_1$ & middle vertical & diagonal $\backslash$\\
+5 & $Y_2$ & left vertical & right vertical\\
+\bottomrule\end{tabular}\end{table}
+
+The following atlases enumerate all 64 byte codes in each frame. They use the
+HE and RO rendering macros in \texttt{he\_ro\_macros.tex}, shared with the main
+manuscript source. Optional guide marks in that renderer are presentation aids;
+the six payload bits alone select the six primary segments. These are
+encoding/rendering references, not claims about phonetic assignment, historical
+origin, or optical implementation.
+\clearpage
+\begin{table}[p]\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{HE / KodE: all 64 six-bit states, with the byte prefix $0x80$.}
+\begin{tabular}{cccccccc}\toprule
+%(HE_ATLAS)s
+\bottomrule\end{tabular}\end{table}
+\clearpage
+\begin{table}[p]\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{RO / KodZ: all 64 six-bit states, with the byte prefix $0xC0$.}
+\begin{tabular}{cccccccc}\toprule
+%(RO_ATLAS)s
+\bottomrule\end{tabular}\end{table}
+\clearpage
 
 \section{Operators}
 Values are written $T=-1$, $O=0$, $I=+1$. For a binary operator the T9ID is $[\mathrm G_T,\mathrm G_O,\mathrm G_I]$, where $\mathrm G_A$ is the G3ID of $B\mapsto\mathrm{op}(A,B)$; the words equal those of Table V of the paper (asserted).
@@ -344,10 +434,11 @@ The second element is the first rotated by $90^\circ$ about the centre of the ci
 
 \section{What is not covered}
 Mapped area, delay and power of any adder; an optical or electro-optical implementation; a register-file or cache design; application workloads; comparison with published ternary adders or look-up tables;
-a measured comparator. The matched-alternative comparison of Section 8 is one synthesis flow on one operator width. The Hexa glyph is a code and symbol set: the frames are drawings of the same six bits, and no rendering is checked here.
+a measured comparator. The matched-alternative comparison of Section 8 is one synthesis flow on one operator width. The HE/RO tables specify the six-bit segment mapping and the code atlases; they do not establish phonetic assignments, historical relationships, or an optical-device implementation.
 \end{document}
 """
 subs = dict(ENV=ENV, NT=ntot, NF=nfail, S2=S2, S2sum=S2sum, S3=S3, S4=S4, S5=S5, S6=S6, S7a=S7a, S7b=S7b, S7c=S7c, S8a=S8a, S8b=S8b,
+            XY3=XY3, HE_ATLAS=HE_ATLAS, RO_ATLAS=RO_ATLAS,
             C1="%d / %d" % (costs["add_chai9"][0], costs["add_chai9"][2]), S9a=S9a, S9b=S9b, S9c=S9c)
 open(os.path.join(HERE, "tria_ismvl2027_v1_supplement.tex"), "w").write(TEX % subs)
 print("wrote tria_ismvl2027_v1_supplement.tex;", ntot, "checks listed,", nfail, "failing")
