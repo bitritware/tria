@@ -54,7 +54,7 @@ The IDs are local to this package. Sub-letters in logs are multiple checks belon
 | `verify/` | Python reference models, exhaustive checks, and bit-sliced netlist evaluation |
 | `results/` | JSON results, per-script logs, `summary.json`, and `environment.txt` |
 | `build/` | Generated intermediate files and selected result snapshots |
-| `supplement/` | `make_supplement.py`, the shared `he_ro_macros.tex` renderer, and the generated supplementary LaTeX source |
+| `supplement/` | Self-contained `make_supplement.py`, synchronized `he_ro_macros.tex` reference copy, and generated standalone supplementary LaTeX source |
 | `run_all.py` | Runs the verification scripts and writes the current summary/environment records |
 
 The reference models are computed independently of the RTL tables. The scripts use fixed seeds for randomized vectors and print their check results into `results/`.
@@ -66,8 +66,8 @@ After a complete verification run, regenerate the supplementary LaTeX source fro
 ```sh
 cd tria/ISMVL2027/supplement
 python3 make_supplement.py
-pdflatex tria_ismvl2027_v1_supplement.tex
-pdflatex tria_ismvl2027_v1_supplement.tex
+pdflatex -interaction=nonstopmode -halt-on-error tria_ismvl2027_v1_supplement.tex
+pdflatex -interaction=nonstopmode -halt-on-error tria_ismvl2027_v1_supplement.tex
 ```
 
 Review the generated source and PDF before committing them. The source generator includes assertions for the generated tables and reads the check inventory from `../results/`. A generated supplement must therefore be synchronized with the result files from the same run.
@@ -78,7 +78,7 @@ The source and results currently tracked in this repository may represent an ear
 
 The Supplement includes the complete eight-function XY3 basis table, the 27-function G3 catalogue, the 64-code Hexa mapping, and the HE/KodE and RO/KodZ 64-state glyph atlases. The XY3 table is evaluated on the canonical states T, O, I; raw BID `11` is normalized by Combine to `00` in scheme 1. The HE and RO atlases document six-bit segment renderings and their byte prefixes (`0x80` and `0xC0`); they do not assert phonetic assignments, historical origins, or physical optical realization.
 
-The Supplement generator imports the shared `he_ro_macros.tex` renderer from the same directory. Keep that file beside `make_supplement.py` when regenerating the Supplement.
+The HE/RO TikZ renderer is embedded directly in `supplement/make_supplement.py`; generation does not require `he_ro_macros.tex` to exist beforehand. Running the generator also exports a synchronized `he_ro_macros.tex` copy for reuse by the main manuscript. The generated Supplement `.tex` embeds the macros and compiles independently.
 
 ## 5. Verification boundaries
 
