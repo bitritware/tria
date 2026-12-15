@@ -141,7 +141,7 @@ The complete list follows (key text as printed by the scripts; ids V1--V13 are p
 \texttt{v07} & V22h 0s negation = digitwise complement a\_i -> 2-a\_i, n=1..5 & pass\\
 \texttt{v07} & V22i 0s: for equal width, lexicographic digit order equals numerical order (n=1..4); 0t digit order does not (n=3) & pass\\
 \texttt{v07} & V22j digit map 0t->0s (0,1,2 -> 1,2,0, i.e. a\_i = d\_i+1) preserves the value for every word, n=1..4 & pass\\
-\texttt{v07} & V22k the 0t value of 3 raw BIDs (R read as glyph 0) equals sum (x\_i-y\_i) 3\^{}i on all 64 raw triples of BIDs (a trya) & pass\\
+\texttt{v07} & V22k the 0t value of three raw BIDs (R read as glyph 0) equals sum (x\_i-y\_i) 3\^{}i on all 64 raw triples; this is one trid (one bitrid, six stored bits) & pass\\
 \texttt{v08} & V23a semantics A: id bits (T,O,I)=(b2,b1,b0) are the values on the three canonical states, for all 8 ids & pass\\
 \texttt{v08} & V23b semantics B: the T and I bits agree with A on T and I; every id gives 0 on 00 (no port is lit); the middle bit acts on 11 & pass\\
 \texttt{v08} & V23c the two readings of one id differ as functions & pass\\
