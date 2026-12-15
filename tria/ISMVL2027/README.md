@@ -76,6 +76,9 @@ The source and results currently tracked in this repository may represent an ear
 
 ## 4. Supplementary reference tables
 
+The Hexa raw code notation is `qode[3]`: three four-valued BID positions (three (q) digits), giving (4^3=64) raw states in six stored bits. In coupled mode (`Zctrl=1`), the same three positions are read by (d=x-y) as `chai[3]`, three Chai values in I/O/T order. Their G3ID is (9F(T)+3F(O)+F(I)), ranging from -13 to +13. The suffix `[3]` means three BID positions, not three bits.
+
+
 The Supplement includes the complete eight-function XY3 basis table, the 27-function G3 catalogue, the 64-code Hexa mapping, and the HE/KodE and RO/KodZ 64-state glyph atlases. The XY3 table is evaluated on the canonical states T, O, I; raw BID `11` is normalized by Combine to `00` in scheme 1. The HE and RO atlases document six-bit segment renderings and their byte prefixes (`0x80` and `0xC0`); they do not assert phonetic assignments, historical origins, or physical optical realization.
 
 The HE/RO TikZ renderer is embedded directly in `supplement/make_supplement.py`; generation does not require `he_ro_macros.tex` to exist beforehand. Running the generator also exports a synchronized `he_ro_macros.tex` copy for reuse by the main manuscript. The generated Supplement `.tex` embeds the macros and compiles independently.
@@ -86,7 +89,7 @@ The checks establish the stated finite-domain properties and the behavior of the
 
 ## 6. Manuscript and citation
 
-The main manuscript PDF and compiled supplementary PDF are not currently tracked in this repository. The supplementary LaTeX source and generator are included. The manuscript was submitted to ISMVL 2027; do not describe it as accepted or published unless that status changes.
+The main manuscript PDF and compiled supplementary PDF are maintained as release artifacts; the tracked LaTeX sources and generator are the editable sources of record. The manuscript was submitted to ISMVL 2027; do not describe it as accepted or published unless that status changes.
 
 Project-level citation metadata is in [`../CITATION.cff`](../CITATION.cff). For citation of the Chai algebra used by TRIA, see the [Chai repository](https://github.com/bitritware/logic/tree/master/chai) and its [Zenodo record](https://zenodo.org/records/25173446). Chai citation and licensing information does not replace TRIA's own citation and rights notice.
 
