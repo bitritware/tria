@@ -491,7 +491,7 @@ The \code{qode[3]} raw space has 64 states and the \code{chai[3]} coupled space 
 \bottomrule\end{longtable}}
 
 \section{Hexa glyph codes 0--63}
-A Hexa code consists of three BID positions. Its raw form is \code{qode[3]}: three four-valued $q$ digits, one per BID, so the six stored bits have $4^3=64$ states. In coupled mode ($\Zc=1$), the same positions are read by $d=x-y$ as \code{chai[3]}, three Chai values in I,O,T bit order; their G3ID is $9F(\mathrm T)+3F(\mathrm O)+F(\mathrm I)$, ranging from $-13$ to $+13$. Thus $[3]$ denotes three BID positions, not three bits.
+A Hexa code consists of three BID positions. Its raw form is \code{qode[3]}: three four-valued $q$ digits, one per BID, so the six stored bits have $4^3=64$ states. In coupled mode ($\Zc=1$), the same positions are read by $d=x-y$ as \code{chai[3]}, three Chai values at I, O and T positions with place weights $1,3,9$, respectively; their G3ID is $F(\mathrm I)+3F(\mathrm O)+9F(\mathrm T)$, ranging from $-13$ to $+13$. Thus $[3]$ denotes three BID positions, not three bits.
 Code $=\mathrm{xid}+8\,\mathrm{yid}$ (bits 0--2 the $X$ chain, bits 3--5 the $Y$ chain); this is \code{qode[3]} in the raw four-valued representation and \code{chai[3]} after coupled reading; G3ID is the value of the pair; $\bullet$ marks the 27 canonical glyphs without a $(1,1)$ digit, the other 37 fold onto them.
 Frame prefixes of the paper: KodE \code{0x80}, KodZ \code{0xC0}, added to the 6-bit code; Goa and Braille use the 6-bit code itself.
 {\scriptsize\setlength{\tabcolsep}{4pt}\begin{longtable}{@{}rrrrc|rrrrc|rrrrc|rrrrc@{}}\toprule
