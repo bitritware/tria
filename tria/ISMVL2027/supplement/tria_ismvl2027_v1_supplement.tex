@@ -269,7 +269,7 @@ sort like values. \code{0k}: complementing gives $3^N-1-U$, adding 1 gives $3^N-
 \section{G3 table: the 27 functions}
 A G3 function is $F:\{\mathrm T,\mathrm O,\mathrm I\}\to\D$; $\mathrm{G3ID}=9F(\mathrm T)+3F(\mathrm O)+F(\mathrm I)$ and its \code{0t} word lists $F(\mathrm T)F(\mathrm O)F(\mathrm I)$ with $t(0,1,2)=0,+1,-1$.
 The canonical glyph is the one with $\mathrm{xid}\wedge\mathrm{yid}=0$: bit $k$ of xid is set iff $F=+1$ on the state I, O, T for $k=0,1,2$, bit $k$ of yid iff $F=-1$. Code $=\mathrm{xid}+8\,\mathrm{yid}$.
-The fibre of a value with $z$ zero outputs has $2^z$ glyphs (a zero is $(0,0)$ or $(1,1)$); the counts of values with $z=0,1,2,3$ are 8, 12, 6, 1 ($\sum_z\binom3z2^{3-z}=27$ values, $\sum_z\binom3z2^{3-z}2^z=4^3=64$ glyphs).
+The \code{qode[3]} raw space has 64 states and the \code{chai[3]} coupled space has 27 values. The fibre of a value with $z$ zero outputs has $2^z$ glyphs (a zero is $(0,0)$ or $(1,1)$); the counts of values with $z=0,1,2,3$ are 8, 12, 6, 1 ($\sum_z\binom3z2^{3-z}=27$ values, $\sum_z\binom3z2^{3-z}2^z=4^3=64$ glyphs).
 {\small\begin{longtable}{@{}rllrrrrll@{}}\toprule G3ID & 0t word & $F$ (T,O,I) & xid & yid & code & fibre & codes in the fibre\\\midrule\endhead
 -13 & \texttt{0t222} & TTT & 0 & 7 & 56 & 1 & 56\\
 -12 & \texttt{0t220} & TTO & 0 & 6 & 48 & 2 & 48, 57\\
@@ -301,7 +301,8 @@ The fibre of a value with $z$ zero outputs has $2^z$ glyphs (a zero is $(0,0)$ o
 \bottomrule\end{longtable}}
 
 \section{Hexa glyph codes 0--63}
-Code $=\mathrm{xid}+8\,\mathrm{yid}$ (bits 0--2 the $X$ chain, bits 3--5 the $Y$ chain); G3ID is the value of the pair; $\bullet$ marks the 27 canonical glyphs without a $(1,1)$ digit, the other 37 fold onto them.
+A Hexa code consists of three BID positions. Its raw form is \code{qode[3]}: three four-valued $q$ digits, one per BID, so the six stored bits have $4^3=64$ states. In coupled mode ($\Zc=1$), the same positions are read by $d=x-y$ as \code{chai[3]}, three Chai values in I,O,T bit order; their G3ID is $9F(\mathrm T)+3F(\mathrm O)+F(\mathrm I)$, ranging from $-13$ to $+13$. Thus $[3]$ denotes three BID positions, not three bits.
+Code $=\mathrm{xid}+8\,\mathrm{yid}$ (bits 0--2 the $X$ chain, bits 3--5 the $Y$ chain); this is \code{qode[3]} in the raw four-valued representation and \code{chai[3]} after coupled reading; G3ID is the value of the pair; $\bullet$ marks the 27 canonical glyphs without a $(1,1)$ digit, the other 37 fold onto them.
 Frame prefixes of the paper: KodE \code{0x80}, KodZ \code{0xC0}, added to the 6-bit code; Goa and Braille use the 6-bit code itself.
 {\scriptsize\setlength{\tabcolsep}{4pt}\begin{longtable}{@{}rrrrc|rrrrc|rrrrc|rrrrc@{}}\toprule
 code&xid&yid&G3ID&can.&code&xid&yid&G3ID&can.&code&xid&yid&G3ID&can.&code&xid&yid&G3ID&can.\\\midrule\endhead
