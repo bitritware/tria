@@ -63,7 +63,7 @@
   true,
   ""
  ],
- "V22k the 0t value of 3 raw BIDs (R read as glyph 0) equals sum (x_i-y_i) 3^i on all 64 raw triples of BIDs (a trya)": [
+ "V22k the 0t value of three raw BIDs (R read as glyph 0) equals sum (x_i-y_i) 3^i on all 64 raw triples; this is one trid (one bitrid, six stored bits)": [
   true,
   ""
  ]
