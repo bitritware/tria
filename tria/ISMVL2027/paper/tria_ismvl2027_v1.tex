@@ -374,18 +374,32 @@ For ordered operands $a$ and $b$, the predicate pair $(x,y)=(a>b,\;b>a)$ is a BI
 With $h=x\wedge y$, $\mathrm{Combine}(x,y)=(x\oplus h,\;y\oplus h)$. It maps \texttt{11} to \texttt{00}, leaves the other three states unchanged and preserves $d$. XY3, G3 and C9 apply it to their inputs and the adder to its result pairs. When a combined pair is written back, the value is kept but the information that the pair was \texttt{11} is not.
 
 %=====================================================================
-% 表 II：单位（太一：tria=1trit=bitrit，太亚：trya=3trit=tryte=bitryte)
+% 表 II：单位（trit=1 trit，trid=3 trits，tryte=2 trids，triad=3 trids）
 %=====================================================================
 \begin{table}[t]
-	\centering\scriptsize\setlength{\tabcolsep}{5pt}
-	\caption{Units.}
+	\centering
+	\scriptsize
+	\setlength{\tabcolsep}{8pt}
+	\caption{Ternary and BID data units.}
 	\label{tab:units}
-	\begin{tabular}{lcccc}\toprule
-		abstract unit & \code{tria} & \code{trya} & \code{tword} & \code{triad}\\\midrule
-		ternary unit & \code{trit} & \code{tryte} & \code{2-trytes} & \code{3-trytes}\\
-		bitrit unit & \code{bitrit} & \code{bitryte} & \code{2-bitrytes} & \code{3-bitrytes}\\\midrule
-		BIDs / bits & 1 / 2 & 3 / 6 & 6 / 12 & 9 / 18\\
-		holds & one digit & one G3ID & six digits & one T9ID\\\bottomrule
+	\begin{tabular}{lcccc}
+		\toprule
+		& \code{trit} & \code{trid}
+		& \code{tryte} & \code{triad}\\
+		\midrule
+		BID unit
+		& \code{bitrit} & \code{bitrid}
+		& \code{bitryte} & \code{bitrad}\\
+		Trits
+		& 1 & 3 & 6 & 9\\
+		BID pairs
+		& 1 & 3 & 6 & 9\\
+		Binary bits
+		& 2 & 6 & 12 & 18\\
+		Capacity
+		& one BID & one G3ID
+		& six digits & one T9ID\\
+		\bottomrule
 	\end{tabular}
 \end{table}
 
@@ -393,7 +407,7 @@ With $h=x\wedge y$, $\mathrm{Combine}(x,y)=(x\oplus h,\;y\oplus h)$. It maps \te
 % II.4 单位与数制标记
 %=====================================================================
 \subsection{Units and numerals}
-Table~\ref{tab:units} gives the units; a \code{tword} is a word of six digits. A numeral prefix selects a numerical reading of a digit string $a_{N-1}\dots a_0$, $a_i\in\{0,1,2\}$, with $U=\sum_ia_i3^i$ (Table~\ref{tab:num}); for example $\code{0t102}=9-1=8$. A numeral is \emph{ordered} when equal-width digit strings sort like their values. The prefix, not the glyph, fixes the meaning of a digit. These are readings, not further BID types; \code{0c} does not determine the pairs, since $c=1$ is both \texttt{01} and \texttt{10}.
+Table~\ref{tab:units} gives the units: a \code{trit} is one ternary digit; a \code{trid} comprises three trits; a \code{tryte} comprises two trids; and a \code{triad} comprises three trids. Their corresponding BID units are \code{bitrit}, \code{bitrid}, \code{bitryte}, and \code{bitrad}, respectively. A numeral prefix selects a numerical reading of a digit string $a_{N-1}\dots a_0$, with $U=\sum_i a_i3^i$ under the selected digit mapping (Table~\ref{tab:num}); for example, $\code{0t102}=9+0-1=8$, where digit $2$ represents $-1$. A numeral is \emph{ordered} when equal-width digit strings sort like their values. The prefix, not the glyph, fixes the meaning of a digit. These are readings, not further BID types; \code{0c} does not determine the pairs, since $c=1$ is both \texttt{01} and \texttt{10}.
 
 %=====================================================================
 % 表 III：宽度为 N 的数制
@@ -489,7 +503,7 @@ There are $3^9=19\,683$ functions $f:\D\times\D\to\D$. The unit builds each of t
 		\begin{tikzpicture}[>=Stealth,font=\scriptsize,
 			box/.style={draw,rounded corners=2pt,inner sep=3pt,align=center,minimum height=1.0cm,text width=2.35cm}]
 			\node[box] (x) at (0,0) {\textbf{XY3}\\input: BID\\id: 3 bits $(4,2,1)$\\output: 1 bit};
-			\node[box] (g) at (3.15,0) {\textbf{G3}\\two XY3 on one input\\digit-wise $x_k-y_k$\\G3ID: one \code{trya}};
+			\node[box] (g) at (3.15,0) {\textbf{G3}\\two XY3 on one input\\digit-wise $x_k-y_k$\\G3ID: one \code{trid}};
 			\node[box] (c) at (6.3,0) {\textbf{C9}\\3 G3 branches\\$A$ selects T/O/I\\T9ID: one \code{triad}};
 			\draw[->] (x) -- node[above]{two} (g);
 			\draw[->] (g) -- node[above]{three} (c);
@@ -557,11 +571,11 @@ An alternative polarity scheme stores zero as \texttt{11}, matching the lit port
 \end{table}
 
 \subsection{Hexa glyph codes}\label{sec:glyph}
-A \emph{Hexa glyph} draws the six bits of three BIDs as six segments. Its $X$ chain is the 3-bit id of the first XY3 function and its $Y$ chain that of the second. Segment $k$ of a chain is bit $k$ of the id, that is, the output on the state I, O or T for $k=0,1,2$, and a set bit lights the segment. One chain is therefore an XY3 code, with $2^3=8$ values, and the pair is a G3 code, with $2^6=64$ values: a raw \code{qode[3]}, which under $\Zc=1$ reads as the three-trit G3ID, a \code{chai[3]} in $-13,\dots,+13$.
+A \emph{Hexa glyph} draws the six bits of three BIDs as six segments. Its $X$ chain is the 3-bit id of the first XY3 function and its $Y$ chain that of the second. Segment $k$ of a chain is bit $k$ of the id, that is, the output on the state I, O or T for $k=0,1,2$, and a set bit lights the segment. One chain is therefore an XY3 code, with $2^3=8$ values. The pair is a raw six-bit code denoted \code{qode[3]}: three four-valued $q$ digits, one per BID, giving $4^3=64$ states. Under $\Zc=1$, the same three BIDs are read by $d=x-y$, yielding \code{chai[3]}, a three-digit Chai sequence in $\{-1,0,+1\}$, indexed by the balanced-ternary G3ID in $-13,\dots,+13$. Here $[3]$ denotes three digits, not three bits.
 
 Table~\ref{tab:glyph} shows the same codes in four frames. Goa stacks six lines, solid for 1 and broken for 0, the $X$ chain below the $Y$ chain; Braille is a six-dot cell with the $X$ chain in the left column and the $Y$ chain in the right. KodE has a field frame: the $X$ chain is the three horizontal bars (bottom, middle, top) and the $Y$ chain the three vertical bars (right, middle, left). KodZ has a diagonal frame: the $X$ chain is top bar, diagonal ``/'', bottom bar, which forms a Z, and the $Y$ chain is left bar, diagonal ``\textbackslash'', right bar, which forms an N. KodE and KodZ add the frame prefixes \code{0x80} and \code{0xC0} to the 6-bit code.
 
-Coupling folds the 64 glyphs onto 27 values. A zero output is $(0,0)$ or $(1,1)$ and a non-zero output has one pair, so a value with $z$ zero outputs has $2^z$ glyphs: 1, 2, 4 and 8 glyphs for 8, 12, 6 and 1 values, and $(1+1+2)^3=64$. The 27 glyphs without a $(1,1)$ digit, $\mathrm{xid}\wedge\mathrm{yid}=0$, are the \code{trya} values; the other 37 are folded onto them. A glyph keeps all 64 states and the coupled value is a view of it, as the difference $d$ is a view of one BID. A \code{trya} is a container and a Hexa glyph a symbol of its raw bits.
+Coupling folds the 64 glyphs onto 27 values. A zero output is $(0,0)$ or $(1,1)$ and a non-zero output has one pair, so a value with $z$ zero outputs has $2^z$ glyphs: 1, 2, 4 and 8 glyphs for 8, 12, 6 and 1 values, and $(1+1+2)^3=64$. The 27 glyphs without a $(1,1)$ digit, $\mathrm{xid}\wedge\mathrm{yid}=0$, are the \code{trid} values; the other 37 are folded onto them. A glyph keeps all 64 states and the coupled value is a view of it, as the difference $d$ is a view of one BID. A \code{trid} is a container and a Hexa glyph a symbol of its raw bits.
 
 
 %=====================================================================
@@ -743,7 +757,7 @@ Reference models, RTL, scripts and logs are public at \url{https://github.com/bi
 	\begin{tabular}{@{}p{0.27\columnwidth}p{0.67\columnwidth}@{}}\toprule
 		subject & coverage\\\midrule
 		BID, ZIB/UNZIB & 4 states; all 4\,096 chain pairs ($N{=}6$); 20\,000 random, $N\le64$\\
-		XY3, G3, C9 & all 8, 27 and 19\,683 functions; 314\,928 raw triples; 64 glyphs onto 27 values\\
+		XY3, G3, C9 & all 8, 27 and 19\,683 functions; 314\,928 C9 evaluations (16 raw pairs per word); 64 glyphs onto 27 values\\
 		Chai, \SUM/\CRY & operator netlist on all 16 raw pairs; all 59\,049 sums ($N{=}5$); adder netlist on all raw operands, $N{=}3$ and $5$\\
 		dual adder & 64 digit inputs with and without the result combine; worked sum; RTL on all raw operands, $N{=}3,4$; $10^6$ random per mode, $N{=}9$\\
 		comparison & sign of $A-B$ with the final carry digit, all 65\,536 raw pairs, $N{=}4$\\
