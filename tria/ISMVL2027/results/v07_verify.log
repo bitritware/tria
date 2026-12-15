@@ -14,6 +14,6 @@ PASS V22g 0s: n=3 range -13..13 bijective; 0s012=-8, 0s111=0, 0s210=+8; the all-
 PASS V22h 0s negation = digitwise complement a_i -> 2-a_i, n=1..5
 PASS V22i 0s: for equal width, lexicographic digit order equals numerical order (n=1..4); 0t digit order does not (n=3)
 PASS V22j digit map 0t->0s (0,1,2 -> 1,2,0, i.e. a_i = d_i+1) preserves the value for every word, n=1..4
-PASS V22k the 0t value of 3 raw BIDs (R read as glyph 0) equals sum (x_i-y_i) 3^i on all 64 raw triples of BIDs (a trya)
+PASS V22k the 0t value of three raw BIDs (R read as glyph 0) equals sum (x_i-y_i) 3^i on all 64 raw triples; this is one trid (one bitrid, six stored bits)
 
 17 of 17 checks pass
