@@ -89,7 +89,7 @@ ok = True
 for trip in itertools.product(list(STATES.values()), repeat=3):                    # all 64 raw triples, n=3
     g = [glyph_of_state[b] for b in trip]
     ok &= (v0t(g) == sum((x - y) * 3 ** (2 - i) for i, (x, y) in enumerate(trip)))
-rep("V22k the 0t value of 3 raw BIDs (R read as glyph 0) equals sum (x_i-y_i) 3^i on all 64 raw triples of BIDs (a trya)", ok)
+rep("V22k the 0t value of three raw BIDs (R read as glyph 0) equals sum (x_i-y_i) 3^i on all 64 raw triples; this is one trid (one bitrid, six stored bits)", ok)
 
 n_ok = sum(1 for v in RES.values() if v[0])
 print(f"\n{n_ok} of {len(RES)} checks pass")
