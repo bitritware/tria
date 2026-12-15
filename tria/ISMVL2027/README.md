@@ -76,7 +76,7 @@ The source and results currently tracked in this repository may represent an ear
 
 ## 4. Supplementary reference tables
 
-The Hexa raw code notation is `qode[3]`: three four-valued BID positions (three (q) digits), giving (4^3=64) raw states in six stored bits. In coupled mode (`Zctrl=1`), the same three positions are read by (d=x-y) as `chai[3]`, three Chai values in I/O/T order. Their G3ID is (9F(T)+3F(O)+F(I)), ranging from -13 to +13. The suffix `[3]` means three BID positions, not three bits.
+The Hexa raw code notation is `qode[3]`: three four-valued BID positions (three (q) digits), giving (4^3=64) raw states in six stored bits. In coupled mode (`Zctrl=1`), the same three positions are read by (d=x-y) as `chai[3]`, three Chai values in I/O/T order. Their G3ID is F(I)+3F(O)+9F(T), with the I, O, T positions weighted 1, 3, 9, respectively, ranging from -13 to +13. The suffix `[3]` means three BID positions, not three bits.
 
 
 The Supplement includes the complete eight-function XY3 basis table, the 27-function G3 catalogue, the 64-code Hexa mapping, and the HE/KodE and RO/KodZ 64-state glyph atlases. The XY3 table is evaluated on the canonical states T, O, I; raw BID `11` is normalized by Combine to `00` in scheme 1. The HE and RO atlases document six-bit segment renderings and their byte prefixes (`0x80` and `0xC0`); they do not assert phonetic assignments, historical origins, or physical optical realization.
